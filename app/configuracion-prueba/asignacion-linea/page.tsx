@@ -7,7 +7,7 @@
 // - Columnas: Unidad, Línea (etiqueta «Sin asignar» en amarillo si no tiene), Flota, Fecha y Hora de la asignación actual.
 // - El menú de cada fila solo tiene «Editar», que abre el mismo dialog de asignar para esa unidad. Ya no hay «Ver historial».
 // - Paginador con «Elementos por página».
-// Se asigna a una unidad o a un grupo, con fecha y hora; no se pide km. Las líneas vienen del Excel; la línea inicial
+// Se asigna a una unidad o a un grupo, con fecha, hora y (27-11-2026) los km de cada unidad. Las líneas vienen del Excel; la línea inicial
 // de cada unidad es ficticia (una de cada cuatro empieza sin asignar).
 
 import { useMemo, useState } from "react";
@@ -151,9 +151,9 @@ export default function LineasPage() {
 
       {asignando && (
         <DialogAsignar unidades={asignando} onClose={() => setAsignando(null)}
-          onAsignar={(lineaId, fecha) => {
+          onAsignar={(lineaId, fecha, km) => {
             const cambian = asignando.filter((f) => actual(f)?.lineaId !== lineaId);
-            asignar(cambian.map((f) => ({ clave: f.clave, previo: f.hist })), lineaId, fecha);
+            asignar(cambian.map((f) => ({ clave: f.clave, previo: f.hist, km: km[f.clave] })), lineaId, fecha);
             setAsignando(null);
             setSel(new Set());
             snack(cambian.length === 1
@@ -165,17 +165,26 @@ export default function LineasPage() {
   );
 }
 
-/** Asignar una línea a una o varias unidades, desde una fecha y hora. Sin km. «Editar» lo abre con una sola unidad. */
+/** Lista «1001, 1002 y 2001» */
+const enumerar = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
+
+/**
+ * Asignar una línea a una o varias unidades, desde una fecha y hora. «Editar» lo abre con una sola unidad.
+ * (27-11-2026) Siempre se piden los km de cada unidad que cambia de línea: con una, un campo Kilometraje;
+ * con varias, una tabla Unidad / Kilometraje. «Ahora» pone la fecha y la hora actuales.
+ */
 function DialogAsignar({ unidades, onClose, onAsignar }: {
-  unidades: Fila[]; onClose: () => void; onAsignar: (lineaId: string, fechaIso: string) => void;
+  unidades: Fila[]; onClose: () => void; onAsignar: (lineaId: string, fechaIso: string, km: Record<string, number>) => void;
 }) {
-  const ahora = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
+  const hoy = () => { const d = new Date(); return { f: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, h: `${p(d.getHours())}:${p(d.getMinutes())}` }; };
   const una = unidades.length === 1 ? unidades[0] : null;
   const [linea, setLinea] = useState(una ? actual(una)?.lineaId ?? "" : "");
-  const [fecha, setFecha] = useState(`${ahora.getFullYear()}-${p(ahora.getMonth() + 1)}-${p(ahora.getDate())}`);
-  const [hora, setHora] = useState(`${p(ahora.getHours())}:${p(ahora.getMinutes())}`);
+  const [fecha, setFecha] = useState(hoy().f);
+  const [hora, setHora] = useState(hoy().h);
+  const [km, setKm] = useState<Record<string, string>>({});
   const [intentado, setIntentado] = useState(false);
+  const ponerAhora = () => { const x = hoy(); setFecha(x.f); setHora(x.h); };
 
   const cuando = new Date(`${fecha}T${hora || "00:00"}`);
   const cambian = unidades.filter((f) => actual(f)?.lineaId !== linea);
@@ -186,12 +195,37 @@ function DialogAsignar({ unidades, onClose, onAsignar }: {
   const errFecha = !fecha ? "Indica la fecha" : isNaN(cuando.getTime()) ? "Fecha no válida"
     : cuando > new Date() ? "La fecha no puede ser posterior a ahora"
     : posterior && cuando.toISOString() <= actual(posterior)!.fecha ? `Tiene que ser posterior a la última asignación (${fechaHora(actual(posterior)!.fecha)}, unidad ${posterior.serie})` : "";
-  const guardar = () => { setIntentado(true); if (!errLinea && !errFecha) onAsignar(linea, cuando.toISOString()); };
+  // Km: obligatorios, número entero ≥ 0 y no menos que los km de la última asignación de esa unidad
+  const errKm = (f: Fila) => {
+    const v = (km[f.clave] ?? "").trim();
+    if (!v) return "Indica los km";
+    if (!/^\d+$/.test(v)) return "Solo números enteros";
+    const antes = actual(f)?.km;
+    return antes != null && Number(v) < antes ? `No puede ser menor que ${antes.toLocaleString("es-ES")} km` : "";
+  };
+  const conKm = linea ? cambian : unidades;
+  const hayErrKm = conKm.some((f) => errKm(f));
+  const guardar = () => {
+    setIntentado(true);
+    if (!errLinea && !errFecha && !hayErrKm) onAsignar(linea, cuando.toISOString(), Object.fromEntries(cambian.map((f) => [f.clave, Number(km[f.clave])])));
+  };
+  const campoKm = (f: Fila, id: string, conLabel: boolean) => {
+    const input = (
+      <input id={id} className="lm-input" inputMode="numeric" placeholder="Kilómetros" value={km[f.clave] ?? ""}
+        aria-label={conLabel ? undefined : `Kilometraje de la unidad ${f.serie}`} aria-invalid={intentado && !!errKm(f)}
+        onChange={(e) => setKm((k) => ({ ...k, [f.clave]: e.target.value }))} />
+    );
+    return conLabel
+      ? <Field label="Kilometraje" required htmlFor={id} error={intentado ? errKm(f) : ""}>{input}</Field>
+      : <div className="lm-field">{input}{intentado && errKm(f) && <span className="lm-field__support lm-field__support--error" role="alert">{errKm(f)}</span>}</div>;
+  };
 
-  const resumen = una ? `Unidad ${una.serie} · ${una.flota}` : `${unidades.length} unidades: ${unidades.slice(0, 8).map((f) => f.serie).join(", ")}${unidades.length > 8 ? "…" : ""}`;
+  const flotas = [...new Set(unidades.map((f) => f.flota))];
+  const resumen = una ? `Unidad ${una.serie} · ${una.flota}`
+    : `Asignar línea a unidades de ${flotas.length === 1 ? "la flota" : "las flotas"} ${enumerar(flotas)}: ${enumerar(unidades.map((f) => f.serie))}.`;
   const actualUna = una ? actual(una) : undefined;
   return (
-    <Dialog title={una ? "Editar línea" : "Asignar línea"} message={resumen} onClose={onClose}
+    <Dialog large={!una} title={una ? "Editar línea" : "Asignar línea"} message={resumen} onClose={onClose}
       footer={<>
         <Button variant="outlined" onClick={onClose}>Cancelar</Button>
         <Button onClick={guardar}>{una ? "Guardar" : "Asignar"}</Button>
@@ -206,14 +240,28 @@ function DialogAsignar({ unidades, onClose, onAsignar }: {
             {LINEAS.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
           </select>
         </Field>
-        <div className="row gap-15" style={{ alignItems: "flex-start" }}>
+        <div className="row gap-15" style={{ alignItems: "flex-end" }}>
           <Field label="Fecha" required htmlFor="al-fecha" error={intentado ? errFecha : ""} style={{ flex: 1 }}>
             <input id="al-fecha" type="date" className="lm-input" value={fecha} aria-invalid={intentado && !!errFecha} onChange={(e) => setFecha(e.target.value)} />
           </Field>
           <Field label="Hora" required htmlFor="al-hora" style={{ width: 140 }}>
             <input id="al-hora" type="time" className="lm-input" value={hora} onChange={(e) => setHora(e.target.value)} />
           </Field>
+          <Button variant="text" onClick={ponerAhora}>Ahora</Button>
         </div>
+        {una ? (cambian.length > 0 || !linea) && campoKm(una, "al-km", true) : conKm.length > 0 && (
+          <table className="lm-table">
+            <thead><tr><th>Unidad</th><th>Kilometraje</th></tr></thead>
+            <tbody>
+              {conKm.map((f) => (
+                <tr key={f.clave}>
+                  <td className="emph">{f.serie}</td>
+                  <td style={{ width: "55%" }}>{campoKm(f, `al-km-${f.serie}`, false)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
         {linea && yaEstan > 0 && cambian.length > 0 && (
           <Banner type="info">{yaEstan} {yaEstan === 1 ? "unidad ya está" : "unidades ya están"} en {nombreLinea(linea)}: no cambian. Se asignará a {cambian.length}.</Banner>
         )}

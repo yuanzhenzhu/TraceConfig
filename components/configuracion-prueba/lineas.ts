@@ -2,7 +2,7 @@
 
 // (Prueba, 18-11-2026) Asignación de línea: en qué línea circula cada unidad (tren) y desde cuándo.
 // El Excel no trae la línea de cada unidad: la asignación inicial es FICTICIA (por flota) y los cambios se guardan
-// en el navegador, con su historial. Cada asignación lleva fecha y hora; no lleva km.
+// en el navegador, con su historial. Cada asignación lleva fecha y hora y (27-11-2026) los km de la unidad en ese momento.
 
 import { useCallback, useEffect, useState } from "react";
 import { LINEAS as LINEAS_EXCEL } from "@/lib/model";
@@ -19,7 +19,7 @@ export const LINEAS: { id: string; nombre: string }[] = [
   }),
 ];
 
-export type Asignacion = { lineaId: string; fecha: string }; // fecha: ISO
+export type Asignacion = { lineaId: string; fecha: string; km?: number }; // fecha: ISO; km: los de la unidad al asignar (las iniciales ficticias no tienen)
 export type Historial = Record<string, Asignacion[]>; // clave de unidad («configId|1001») → asignaciones, la última es la actual
 
 const CLAVE = "lm-prueba-asignacion-linea";
@@ -48,10 +48,10 @@ export function useAsignacionLinea() {
     return a ? [a] : [];
   }, [guardado]);
 
-  const asignar = useCallback((unidades: { clave: string; previo: Asignacion[] }[], lineaId: string, fecha: string) => {
+  const asignar = useCallback((unidades: { clave: string; previo: Asignacion[]; km: number }[], lineaId: string, fecha: string) => {
     setGuardado((g) => {
       const r = { ...g };
-      unidades.forEach(({ clave, previo }) => { r[clave] = [...previo, { lineaId, fecha }]; });
+      unidades.forEach(({ clave, previo, km }) => { r[clave] = [...previo, { lineaId, fecha, km }]; });
       try { localStorage.setItem(CLAVE, JSON.stringify(r)); } catch { /* sin almacenamiento: solo en esta vista */ }
       return r;
     });
