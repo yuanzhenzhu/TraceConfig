@@ -84,8 +84,8 @@ export default function CambioSeriePlantillaPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Cambio de número de serie", href: "/configuracion-prueba/cambio-numero-serie" }, { label: "Con plantilla" }]} />
-          <h1 className="lm-headline-small" style={{ margin: 0 }}>Cambio de número de serie con plantilla</h1>
+          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Nº de serie", href: "/configuracion-prueba/cambio-numero-serie" }, { label: "Con plantilla" }]} />
+          <h1 className="lm-headline-small" style={{ margin: 0 }}>Nº de serie con plantilla</h1>
         </div>
       </div>
 

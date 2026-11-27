@@ -52,8 +52,8 @@ export default function CambioNumeroSeriePage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Cambio de número de serie" }]} />
-          <h1 className="lm-headline-small" style={{ margin: 0 }}>Cambio de número de serie</h1>
+          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Nº de serie" }]} />
+          <h1 className="lm-headline-small" style={{ margin: 0 }}>Nº de serie</h1>
           <span className="muted">Cambia el nº de serie de activos ya dados de alta, montados en una unidad o guardados en un almacén.</span>
         </div>
         <div className="lm-header__actions">

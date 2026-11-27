@@ -36,8 +36,8 @@ export default function AlmacenesPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Almacenes" }]} />
-          <h1 className="lm-headline-small" style={{ margin: 0 }}>Almacenes</h1>
+          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Almacén" }]} />
+          <h1 className="lm-headline-small" style={{ margin: 0 }}>Almacén</h1>
         </div>
         <div className="lm-header__actions">
           <Button icon="add" onClick={() => setEditando("nuevo")}>Añadir almacén</Button>
