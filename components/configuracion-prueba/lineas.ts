@@ -24,8 +24,9 @@ export type Historial = Record<string, Asignacion[]>; // clave de unidad («conf
 
 const CLAVE = "lm-prueba-asignacion-linea";
 
-/** Línea inicial ficticia de una unidad, según su flota. */
-function inicial(flotaNombre: string, i: number): Asignacion {
+/** Línea inicial ficticia de una unidad, según su flota. (27-11-2026) Una de cada cuatro empieza sin asignar. */
+function inicial(flotaNombre: string, i: number): Asignacion | null {
+  if (i % 4 === 3) return null;
   // Una flota con «Línea N» en el nombre empieza en esa línea
   const n = /línea\s*(\d+)/i.exec(flotaNombre)?.[1];
   // Para las demás flotas, una línea según el nombre de la flota; la mitad de sus unidades en la siguiente
@@ -40,9 +41,12 @@ export function useAsignacionLinea() {
     try { setGuardado(JSON.parse(localStorage.getItem(CLAVE) ?? "{}")); } catch { /* sin almacenamiento */ }
   }, []);
 
-  /** Historial de una unidad (con la asignación inicial ficticia si no tiene otra). */
-  const historial = useCallback((clave: string, flotaNombre: string, i: number): Asignacion[] =>
-    guardado[clave] ?? [inicial(flotaNombre, i)], [guardado]);
+  /** Historial de una unidad (con la asignación inicial ficticia si no tiene otra). Vacío = sin asignar. */
+  const historial = useCallback((clave: string, flotaNombre: string, i: number): Asignacion[] => {
+    if (guardado[clave]) return guardado[clave];
+    const a = inicial(flotaNombre, i);
+    return a ? [a] : [];
+  }, [guardado]);
 
   const asignar = useCallback((unidades: { clave: string; previo: Asignacion[] }[], lineaId: string, fecha: string) => {
     setGuardado((g) => {
@@ -67,3 +71,6 @@ export const fechaHora = (iso: string) => {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
+const dos = (n: number) => String(n).padStart(2, "0");
+export const soloFecha = (iso: string) => { const d = new Date(iso); return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()}`; };
+export const soloHora = (iso: string) => { const d = new Date(iso); return `${dos(d.getHours())}:${dos(d.getMinutes())}`; };
