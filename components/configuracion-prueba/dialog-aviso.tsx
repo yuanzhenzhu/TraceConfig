@@ -29,7 +29,8 @@ export function DialogAviso({ titulo, mensaje, accion, onAccion, onClose }: {
         <span aria-hidden style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "calc(var(--lm-space-100) + var(--lm-space-5))", height: "calc(var(--lm-space-100) + var(--lm-space-5))", borderRadius: "var(--lm-corner-full)", background: "var(--lm-warning-container-variant)", color: "var(--lm-on-warning-container)", fontSize: "var(--lm-icon-2xl)" }}>
           <span className="lm-icon" style={{ fontSize: "inherit" }}>priority_high</span>
         </span>
-        <div className="stack gap-10" style={{ alignItems: "center" }}>
+        {/* Texto a 480 px como máximo (96 × 5), como en el Figma */}
+        <div className="stack gap-10" style={{ alignItems: "center", maxWidth: "calc(var(--lm-space-100) * 5)" }}>
           <h2 id={titleId} className="lm-headline-small" style={{ margin: 0 }}>{titulo}</h2>
           <p className="lm-body-large" style={{ margin: 0 }}>{mensaje}</p>
         </div>
