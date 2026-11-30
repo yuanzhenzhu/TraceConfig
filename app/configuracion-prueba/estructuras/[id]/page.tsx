@@ -11,6 +11,7 @@ import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, Icon, Loading, T
 import { ArbolVista, EditorEstructura } from "@/components/configuracion-prueba/arbol";
 import { clonar, contarHuecos, diferencia, nodo, nuevoId, type Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { BannerInfo } from "@/components/configuracion-prueba/banner-info";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { DialogGuardarEstructura } from "@/components/configuracion-prueba/dialog-guardar-estructura";
 import { DialogCargarEstructura } from "@/components/configuracion-prueba/dialog-cargar-estructura";
@@ -164,12 +165,9 @@ export default function EditarEstructuraPage() {
         {/* (30-11-2026) Modificar estructura, según el Figma Main Trace 1268:81033: un solo panel de info con las flotas que la usan
             (banner small: título y flotas en una sola línea) */}
         {!esNueva && enUso && (
-          <Banner type="info">
-            <span className="row gap-10" style={{ flexWrap: "wrap" }}>
-              <span className="lm-banner__title">Estructura asignada a {flotasUso.length} {flotasUso.length === 1 ? "flota" : "flotas"}</span>
-              <span>{enumerar(flotasUso)}</span>
-            </span>
-          </Banner>
+          <BannerInfo titulo={`Estructura asignada a ${flotasUso.length} ${flotasUso.length === 1 ? "flota" : "flotas"}`}>
+            {enumerar(flotasUso)}
+          </BannerInfo>
         )}
 
         <section className="lm-surface lm-surface--p24 stack gap-20">

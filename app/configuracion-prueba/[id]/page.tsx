@@ -15,6 +15,7 @@ import { TarjetaConfiguracion } from "@/components/configuracion-prueba/tarjeta-
 import { plantillasIniciales, type Configuracion, type Flota } from "@/lib/model";
 import { plantillasCompletas, todasCargadas } from "@/components/configuracion-prueba/plantillas";
 import { useStore } from "@/lib/store";
+import { BannerInfo } from "@/components/configuracion-prueba/banner-info";
 import { etiquetaCfg, nombreEstructura } from "@/components/configuracion-prueba/nombre";
 
 // (Prueba, 24-11-2026) Pasos: Estructura y unidades, Drivers, Propiedades hueco, Propiedades categoría
@@ -202,7 +203,9 @@ export default function AsistentePage() {
           {stepper(true)}
           <TarjetaConfiguracion conBorde key={`${c.id}-${anadir ? "anadir" : "alta"}`} titulo={`Configuración ${numCfg}`}
             unidades={cv.unidades} estructuraId={c.estructuraId ?? ""} opciones={[]} estructuraFija
-            soloLectura={!anadir} minUnidades={anadir?.antes} onGuardar={guardarPaso1} />
+            soloLectura={!anadir} minUnidades={anadir?.antes} onGuardar={guardarPaso1}
+            // (30-11-2026) Al volver al paso 1 con la configuración sin terminar: panel de info, solo con texto
+            aviso={!anadir && c.estado !== "activa" && <BannerInfo titulo="Es necesario terminar la configuración entera para realizar cambios" />} />
         </section>
       ) : stepper(false)}
       {p === 2 && est && <Paso2 {...props} />}
