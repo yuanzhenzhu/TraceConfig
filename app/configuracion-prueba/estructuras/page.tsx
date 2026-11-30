@@ -80,8 +80,7 @@ export default function EstructurasPage() {
             Comprueba la conexión e inténtalo de nuevo
           </Banner>
         ) : estructuras.length === 0 ? (
-          <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas"
-            action={<Button variant="outlined" icon="add" onClick={() => router.push("/configuracion-prueba/estructuras/nueva")}>Nueva estructura</Button>} />
+          <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas" />
         ) : (
           // (30-11-2026) Columnas Estructura, Flota y Unidades; con varias flotas, se despliegan debajo (una por fila, sin enlace al asistente).
           // Ancho fijo para que la tabla no se mueva al desplegar.

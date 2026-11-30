@@ -130,8 +130,7 @@ export default function ListadoPage() {
           </Banner>
         ) : store.flotas.length === 0 || demo === "vacio" ? (
           <EmptyState icon="train" title="Todavía no hay flotas"
-            text="Añade una flota para empezar a configurar sus estructuras y unidades"
-            action={<Button variant="outlined" icon="add" onClick={() => setDialogFlota(true)}>Añadir flota</Button>} />
+            text="Añade una flota para empezar a configurar sus estructuras y unidades" />
         ) : flotasDemo.length === 0 ? (
           <EmptyState icon="search_off" title="No hay resultados" text="Ninguna flota coincide con los filtros seleccionados"
             action={<Button variant="outlined" onClick={() => { setFFlota(""); setFEstructura(""); }}>Restablecer filtros</Button>} />

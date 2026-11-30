@@ -54,8 +54,7 @@ export default function AlmacenesPage() {
           </Banner>
         ) : lista.length === 0 ? (
           <EmptyState icon="domain" title="Todavía no hay almacenes"
-            text="Añade los almacenes donde se guardan o se mantienen los activos"
-            action={<Button variant="outlined" icon="add" onClick={() => setEditando("nuevo")}>Añadir almacén</Button>} />
+            text="Añade los almacenes donde se guardan o se mantienen los activos" />
         ) : (
           <>
             <table className="lm-table">
