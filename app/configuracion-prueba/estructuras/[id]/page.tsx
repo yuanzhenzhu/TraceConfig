@@ -12,6 +12,7 @@ import { ArbolVista, EditorEstructura } from "@/components/configuracion-prueba/
 import { clonar, contarHuecos, diferencia, nodo, nuevoId, type Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
+import { DialogCargarEstructura } from "@/components/configuracion-prueba/dialog-cargar-estructura";
 
 export default function EditarEstructuraPage() {
   const { id } = useParams<{ id: string }>();
@@ -23,7 +24,6 @@ export default function EditarEstructuraPage() {
 
   const [borrador, setBorrador] = useState<Estructura | null>(null);
   const [elegirBase, setElegirBase] = useState(false);
-  const [base, setBase] = useState("");
   const [intentado, setIntentado] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [cfgId, setCfgId] = useState<string | null>(null);
@@ -110,16 +110,15 @@ export default function EditarEstructuraPage() {
     );
   }
 
-  const copiarDe = (baseId: string) => {
-    const b = store.estructura(baseId);
-    if (!b) return;
-    setBorrador({ ...borrador, raiz: { ...clonar(b.raiz), nombre: "Tren" } });
+  // (30-11-2026) Desde «Cargar estructura existente»: copia el árbol y, si se marca, el nombre como punto de partida («Copia de …»)
+  const copiarDe = (b: Estructura, copiarNombre: boolean) => {
+    setBorrador({ ...borrador, raiz: { ...clonar(b.raiz), nombre: "Tren" }, ...(copiarNombre ? { nombre: `Copia de ${b.nombre}` } : {}) });
     setElegirBase(false);
     snack(`Estructura copiada de ${b.nombre}`);
   };
 
   return (
-    <main className="lm-page" style={{ paddingBottom: 120 }}>
+    <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
           <Breadcrumb items={flotaAsignar
@@ -131,6 +130,18 @@ export default function EditarEstructuraPage() {
             <h1 className="lm-headline-small" style={{ margin: 0 }}>{esNueva ? "Nueva estructura" : `Modificar ${original!.nombre}`}</h1>
             {!esNueva && (enUso ? <Tag tone="primary">En uso</Tag> : <Tag tone="neutral">Sin usar</Tag>)}
           </span>
+          {(hayCambiosArbol || hayCambiosHuecos) && (
+            <span className="lm-body-small muted">
+              {hayCambiosArbol && `${dif.anadidos.length} añadidos · ${dif.eliminados.length} eliminados`}
+              {hayCambiosArbol && hayCambiosHuecos && " · "}
+              {hayCambiosHuecos && "Propiedades de hueco modificadas"}
+            </span>
+          )}
+        </div>
+        {/* (30-11-2026) Cancelar y Guardar arriba a la derecha, en la cabecera (Figma Nueva estructura), al crear y al modificar */}
+        <div className="lm-header__actions">
+          <Button variant="outlined" onClick={() => router.push(volverA)}>{cfg ? "Cancelar y volver al asistente" : flotaAsignar ? "Cancelar y volver" : "Cancelar"}</Button>
+          <Button onClick={guardar}>{esNueva && cfg ? "Crear y volver al asistente" : esNueva && flotaAsignar ? "Crear y volver" : "Guardar"}</Button>
         </div>
       </div>
 
@@ -169,35 +180,13 @@ export default function EditarEstructuraPage() {
           {/* (Prueba) Las propiedades de hueco se definen en su propio apartado (Configuración › Propiedades de hueco) */}
           {errVacia && <Banner type="error">La estructura está vacía: añade al menos un elemento</Banner>}
           <EditorEstructura soloExtremos={enUso} raiz={borrador.raiz} onChange={(raiz) => setBorrador({ ...borrador, raiz })}
-            onUsarExistente={esNueva ? () => { setBase(base || store.estructuras[0]?.id || ""); setElegirBase(true); } : undefined} />
+            onUsarExistente={esNueva ? () => setElegirBase(true) : undefined} />
         </section>
       </div>
 
-      <footer className="lm-footer-bar">
-        <div className="row gap-10" style={{ maxWidth: 1360, margin: "0 auto", padding: "var(--lm-space-15) var(--lm-space-30)" }}>
-          <span className="grow lm-body-small muted">
-            {contarHuecos(borrador.raiz)} huecos por unidad
-            {hayCambiosArbol && ` · ${dif.anadidos.length} añadidos · ${dif.eliminados.length} eliminados`}
-            {hayCambiosHuecos && " · Propiedades de hueco modificadas"}
-          </span>
-          <Button variant="outlined" onClick={() => router.push(volverA)}>{cfg ? "Cancelar y volver al asistente" : flotaAsignar ? "Cancelar y volver" : "Cancelar"}</Button>
-          <Button onClick={guardar}>{esNueva ? (cfg ? "Crear y volver al asistente" : flotaAsignar ? "Crear y volver" : "Crear estructura") : "Guardar cambios"}</Button>
-        </div>
-      </footer>
 
       {elegirBase && (
-        <Dialog title="Partir desde una estructura" onClose={() => setElegirBase(false)}
-          message="Se copia su árbol como base. La original no se modifica"
-          footer={<>
-            <Button variant="outlined" onClick={() => setElegirBase(false)}>Cancelar</Button>
-            <Button onClick={() => copiarDe(base)}>Usar estructura</Button>
-          </>}>
-          <Field label="Estructura" htmlFor="e-base">
-            <select id="e-base" className="lm-select" value={base} onChange={(e) => setBase(e.target.value)}>
-              {store.estructuras.map((e) => <option key={e.id} value={e.id}>{e.nombre} · {contarHuecos(e.raiz)} huecos</option>)}
-            </select>
-          </Field>
-        </Dialog>
+        <DialogCargarEstructura estructuras={store.estructuras} onClose={() => setElegirBase(false)} onUsar={copiarDe} />
       )}
 
       {confirmar && (
