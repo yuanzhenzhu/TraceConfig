@@ -119,7 +119,16 @@ export default function ListadoPage() {
             action={<Button variant="outlined" onClick={() => { setFFlota(""); setFEstructura(""); }}>Restablecer filtros</Button>} />
         ) : (
           <>
-            <table className="lm-table">
+            {/* (30-11-2026) Columnas de ancho fijo: al desplegar una flota la tabla no se mueve (un nombre largo pasa a otra línea) */}
+            <table className="lm-table" style={{ tableLayout: "fixed" }}>
+              <colgroup>
+                <col style={{ width: "var(--lm-space-55)" }} />
+                <col style={{ width: "24%" }} />
+                <col style={{ width: "24%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "17%" }} />
+              </colgroup>
               <thead>
                 <tr>
                   <th style={{ width: 48 }}><span className="sr-only">Desplegar</span></th>
