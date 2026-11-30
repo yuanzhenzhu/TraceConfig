@@ -53,7 +53,7 @@ export function Etiqueta({ n }: { n: Nodo }) {
     <span className="row gap-10 grow">
       <span className={n.hijos.length ? "lm-body-medium-emphasized" : ""} style={{ fontWeight: n.hijos.length ? 500 : 400 }}>{n.nombre}</span>
       {n.nombre !== n.categoria && !n.nombre.startsWith(n.categoria + " ") && <Tag tone="neutral">{n.categoria}</Tag>}
-      {n.hijos.length > 0 && <span className="lm-body-small muted">{contarHuecos(n) - 1} huecos dentro</span>}
+      {n.hijos.length > 0 && <span className="lm-body-small muted">{contarHuecos(n) - 1} {contarHuecos(n) - 1 === 1 ? "hueco" : "huecos"} dentro</span>}
     </span>
   );
 }
@@ -74,6 +74,8 @@ export function EditorEstructura({
   const [sobre, setSobre] = useState<string | null>(null);
   // (Prueba, 30-11-2026) Estructura en uso: al intentar mover o eliminar un nivel intermedio sale el aviso flotante (Figma 1268:81626)
   const [avisoExtremos, setAvisoExtremos] = useState(false);
+  // (Prueba, 30-11-2026) Al pulsar «Desde cero» se pasa al árbol con Tren como primer nivel, vacío
+  const [desdeCero, setDesdeCero] = useState(false);
   const seleccionado = buscar(raiz, sel) ?? raiz;
   const categorias = useMemo(() => CATEGORIAS.filter((c) => c !== "Tren" && c.toLowerCase().includes(busca.toLowerCase())), [busca]);
 
@@ -153,7 +155,7 @@ export function EditorEstructura({
 
         {/* (Prueba, 30-11-2026) Estructura nueva y vacía: zona de inicio del Figma Main Trace 1129:10658.
             Zona discontinua donde se suelta el primer componente, con dos tarjetas: «Desde cero» y «Partir desde una estructura». */}
-        {raiz.hijos.length === 0 && onUsarExistente ? (
+        {raiz.hijos.length === 0 && onUsarExistente && !desdeCero ? (
           <section aria-label="Árbol de la estructura"
             onDragOver={(e) => { e.preventDefault(); setSobre(raiz.id); }}
             onDragLeave={() => setSobre(null)}
@@ -165,12 +167,14 @@ export function EditorEstructura({
               border: `1px dashed ${sobre === raiz.id ? "var(--lm-sys-primary)" : "var(--lm-sys-outline-variant)"}`,
               background: sobre === raiz.id ? "var(--lm-sys-secondary-container)" : undefined,
             }}>
-            <div className="stack gap-20" style={{ width: "calc(var(--lm-space-100) * 2.5)", padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", border: "1px dashed var(--lm-sys-outline-variant)", color: "var(--lm-sys-on-surface-variant)" }}>
-              <div className="stack gap-10">
+            {/* Desde cero también se puede pulsar: muestra el árbol con Tren como primer nivel */}
+            <button type="button" onClick={() => { setDesdeCero(true); setSel(raiz.id); }} aria-label="Empezar desde cero"
+              className="stack gap-20" style={{ width: "calc(var(--lm-space-100) * 2.5)", padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", border: "1px dashed var(--lm-sys-outline-variant)", color: "var(--lm-sys-on-surface-variant)", background: "transparent", textAlign: "left", cursor: "pointer", font: "inherit" }}>
+              <span className="stack gap-10">
                 <span className="lm-title-small">Desde cero</span>
-                <span className="lm-body-small">Arrastra un componente de la lista y suéltalo <strong>aquí</strong>. Será el primer nodo del árbol</span>
-              </div>
-            </div>
+                <span className="lm-body-small">Arrastra un componente de la lista y suéltalo <strong>aquí</strong>, o pulsa para empezar. Tren será el primer nivel del árbol</span>
+              </span>
+            </button>
             <div className="stack gap-20" style={{ width: "calc(var(--lm-space-100) * 2.5)", padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", background: "var(--lm-sys-surface-container-low)", color: "var(--lm-sys-on-surface-variant)", alignItems: "flex-start" }}>
               <div className="stack gap-10">
                 <span className="lm-title-small">Partir desde una estructura</span>
@@ -182,7 +186,7 @@ export function EditorEstructura({
         ) : (
         <section className="lm-card" aria-label="Árbol de la estructura">
           <div className="row gap-10" style={{ marginBottom: "var(--lm-space-10)" }}>
-            <span className="lm-title-small grow">Estructura · {contarHuecos(raiz)} huecos</span>
+            <span className="lm-title-small grow">Estructura · {contarHuecos(raiz)} {contarHuecos(raiz) === 1 ? "hueco" : "huecos"}</span>
             {portapapeles && <Tag tone="info" icon="content_copy">Copiado: {portapapeles.nombre}</Tag>}
           </div>
           <ArbolFilas raiz={raiz} abiertosIni={3} render={(n) => {
@@ -216,7 +220,6 @@ export function EditorEstructura({
           }} />
           {raiz.hijos.length === 0 && (
             <div className="lm-center" style={{ padding: "var(--lm-space-50)" }}>
-              <Icon name="placeholder" size="xl" />
               <span>Arrastra aquí la primera categoría, por ejemplo <strong>Coche</strong></span>
             </div>
           )}
