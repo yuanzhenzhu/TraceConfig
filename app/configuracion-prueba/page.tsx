@@ -10,6 +10,8 @@ import {
 } from "@/components/ds";
 import { type Configuracion, type Flota } from "@/lib/model";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
+import { MenuSubmenu, type ItemSub } from "@/components/configuracion-prueba/menu-submenu";
+import { DialogAviso } from "@/components/configuracion-prueba/dialog-aviso";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { TareasPendientes, type Tarea } from "@/components/configuracion-prueba/tareas";
@@ -30,6 +32,8 @@ export default function ListadoPage() {
   const [pagina, setPagina] = useState(0);
   const [dialogFlota, setDialogFlota] = useState(false);
   const [aDescartar, setADescartar] = useState<Configuracion | null>(null);
+  // (30-11-2026) Aviso «Faltan plantillas por subir» al pedir Añadir › Unidad con la configuración en 2/3
+  const [sinPlantillas, setSinPlantillas] = useState<Configuracion | null>(null);
   // Modificar nombre y descripción de una flota (las configuraciones no tienen)
   const [editando, setEditando] = useState<Flota | null>(null);
 
@@ -68,6 +72,22 @@ export default function ListadoPage() {
   ];
 
   const nuevaConfig = (flotaId: string) => router.push(`/configuracion-prueba/asignar/${flotaId}`);
+  const configurar = (c: Configuracion) => router.push(`/configuracion-prueba/${c.id}`);
+  // Añadir unidad: solo con la configuración en uso; en 2/3 sale el aviso de plantillas pendientes
+  const anadirUnidad = (c: Configuracion) => (c.estado === "activa" ? router.push(`/configuracion-prueba/${c.id}?paso=1&modo=anadir`) : setSinPlantillas(c));
+  // (30-11-2026) Flota con una sola configuración: va en una sola fila, sin desplegar.
+  // Menú: Añadir › Unidad / Configuración, además de Configurar o Consultar y Modificar nombre y descripción.
+  const menuUnica = (f: Flota, c: Configuracion): ItemSub[] => [
+    c.estado === "activa"
+      ? { label: "Consultar", icon: "visibility", onSelect: () => router.push(`/configuracion-prueba/${c.id}?paso=1`) }
+      : { label: "Configurar", icon: "settings", onSelect: () => configurar(c) },
+    { label: "Añadir", icon: "add", sub: [
+      { label: "Unidad", onSelect: () => anadirUnidad(c) },
+      { label: "Configuración", onSelect: () => nuevaConfig(f.id) },
+    ] },
+    { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
+    ...(c.estado === "activa" ? [] : ["divider" as const, { label: "Eliminar configuración", icon: "delete", danger: true, onSelect: () => setADescartar(c) }]),
+  ];
 
   return (
     <main className="lm-page">
@@ -142,13 +162,14 @@ export default function ListadoPage() {
                   const todas = deFlota(f);
                   const activas = todas.filter((c) => c.estado === "activa").length;
                   const enConf = todas.length - activas;
-                  const abierta = !!abiertas[f.id] && cs.length > 0;
+                  const unica = todas.length === 1 ? todas[0] : null;
+                  const abierta = !unica && !!abiertas[f.id] && cs.length > 0;
                   const total = todas.reduce((s, c) => s + (c.unidades ?? 0), 0);
                   return (
                     <Fragment key={f.id}>
                       <tr>
                         <td>
-                          {todas.length > 0 && (
+                          {todas.length > 1 && (
                             <IconButton compact icon={abierta ? "expand_less" : "expand_more"}
                               label={`${abierta ? "Plegar" : "Desplegar"} configuraciones de ${f.nombre}`}
                               aria-expanded={abierta} onClick={() => setAbiertas((a) => ({ ...a, [f.id]: !abierta }))} />
@@ -169,21 +190,22 @@ export default function ListadoPage() {
                                 (con una sola configuración, su 2/3); si todas están en uso, «En uso» en verde. */}
                             {todas.length > 0 && (enConf === 0
                               ? <Tag tone="success">En uso</Tag>
-                              : todas.length === 1
-                              ? <Tag tone="attention">2/3</Tag>
+                              : unica
+                              ? <span className="row gap-5"><Tag tone="attention">2/3</Tag><TareasPendientes titulo="Progreso (2/3)" label={`Progreso de ${f.nombre}`} tareas={tareas(2)} accion={{ label: "Configurar", onClick: () => configurar(unica) }} /></span>
                               : <Tag tone="attention">{enConf} {enConf === 1 ? "aviso" : "avisos"}</Tag>)}
                           </span>
                         </td>
                         <td className="actions">
                           <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
                             {todas.length === 0 && <Button variant="outlined" icon="settings" small onClick={() => nuevaConfig(f.id)}>Configurar</Button>}
-                            <Menu label={`Acciones de ${f.nombre}`} items={[
+                            {unica?.estado === "en-configuracion" && <Button variant="outlined" icon="settings" small onClick={() => configurar(unica)}>Configurar</Button>}
+                            {unica ? <MenuSubmenu label={`Acciones de ${f.nombre}`} items={menuUnica(f, unica)} /> : <Menu label={`Acciones de ${f.nombre}`} items={[
                               // (30-11-2026) Si la fila tiene el botón Configurar, el menú también lo ofrece
                               ...(todas.length === 0 ? [{ label: "Configurar", icon: "settings", onSelect: () => nuevaConfig(f.id) }] : []),
                               // (30-11-2026) En 1/3 (sin configuraciones) solo Configurar: «Añadir configuración» sale cuando ya tiene alguna
                               ...(todas.length > 0 ? [{ label: "Añadir configuración", icon: "add", onSelect: () => nuevaConfig(f.id) }] : []),
                               { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
-                            ]} />
+                            ]} />}
                           </span>
                         </td>
                       </tr>
@@ -273,6 +295,13 @@ export default function ListadoPage() {
             snack(`Cambios guardados en ${nombre}`);
             setEditando(null);
           }} />
+      )}
+
+      {sinPlantillas && (
+        <DialogAviso titulo="Faltan plantillas por subir"
+          mensaje="Para añadir unidades a la flota, la configuración debe tener todas sus plantillas cargadas"
+          accion="Completar configuración" onClose={() => setSinPlantillas(null)}
+          onAccion={() => { const c = sinPlantillas; setSinPlantillas(null); configurar(c); }} />
       )}
 
       {aDescartar && (
