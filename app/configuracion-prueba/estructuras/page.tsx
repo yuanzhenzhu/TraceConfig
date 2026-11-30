@@ -7,8 +7,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Breadcrumb, Button, Dialog, EmptyState, Icon, IconButton, InfoTooltip, Loading, Menu, SearchInput, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, IconButton, InfoTooltip, Loading, Menu, SearchInput, Tag, useSnackbar } from "@/components/ds";
 import { useStore } from "@/lib/store";
+import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 
 export default function EstructurasPage() {
@@ -16,12 +17,15 @@ export default function EstructurasPage() {
   const router = useRouter();
   const snack = useSnackbar();
   const [busca, setBusca] = useState("");
+  // (30-11-2026) Estados de prototipo como en Configuración de flotas: con datos, cargando, vacío y error
+  const [demo, setDemo] = useDemo();
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
   const [aEliminar, setAEliminar] = useState<string | null>(null);
   const [verSinEstructura, setVerSinEstructura] = useState(false);
   const sinEstructura = store.flotas.filter((f) => !store.configs.some((c) => c.flotaId === f.id && c.guardada));
 
-  const lista = store.estructuras.filter((e) => e.nombre.toLowerCase().includes(busca.toLowerCase()));
+  const estructuras = demo === "vacio" ? [] : store.estructuras;
+  const lista = estructuras.filter((e) => e.nombre.toLowerCase().includes(busca.toLowerCase()));
 
   return (
     <main className="lm-page">
@@ -36,7 +40,7 @@ export default function EstructurasPage() {
         </div>
       </div>
 
-      {store.listo && sinEstructura.length > 0 && (
+      {store.listo && demo === "normal" && sinEstructura.length > 0 && (
         <section className="lm-surface lm-surface--p16" style={{ marginBottom: "var(--lm-space-20)" }}>
           <button type="button" className="row gap-10" aria-expanded={verSinEstructura} aria-controls="flotas-sin-estructura"
             onClick={() => setVerSinEstructura((v) => !v)}
@@ -73,7 +77,12 @@ export default function EstructurasPage() {
 
       <section className="lm-surface lm-surface--p16">
         <div className="lm-filters"><div style={{ width: 320 }}><SearchInput label="Buscar estructura" placeholder="Buscar estructura" value={busca} onChange={setBusca} /></div></div>
-        {!store.listo ? <Loading text="Cargando estructuras" /> : store.estructuras.length === 0 ? (
+        {!store.listo || demo === "cargando" ? <Loading text="Cargando estructuras" /> : demo === "error" ? (
+          <Banner type="error" title="No se han podido cargar las estructuras"
+            actions={<Button variant="outlined" small icon="sync" onClick={() => setDemo("normal")}>Reintentar</Button>}>
+            Comprueba la conexión e inténtalo de nuevo
+          </Banner>
+        ) : estructuras.length === 0 ? (
           <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas"
             action={<Button variant="outlined" icon="add" onClick={() => router.push("/configuracion-prueba/estructuras/nueva")}>Nueva estructura</Button>} />
         ) : lista.length === 0 ? (
@@ -138,6 +147,8 @@ export default function EstructurasPage() {
           </table>
         )}
       </section>
+
+      <PieDemo demo={demo} setDemo={setDemo} onReset={() => { store.restablecer(); snack("Datos de ejemplo restablecidos"); }} />
 
       {aEliminar && (
         <Dialog title="¿Eliminar la estructura?" onClose={() => setAEliminar(null)}

@@ -4,16 +4,16 @@
 // (Prueba) Una configuración es una flota con una estructura: no tiene nombre ni descripción propios.
 
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   Banner, Button, Dialog, EmptyState, Field, IconButton, InfoTooltip, Loading, Menu, Tag, useSnackbar,
 } from "@/components/ds";
 import { type Configuracion, type Flota } from "@/lib/model";
+import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { TareasPendientes, type Tarea } from "@/components/configuracion-prueba/tareas";
 
-type Demo = "normal" | "vacio" | "error" | "cargando";
 const POR_PAGINA = 10;
 // (30-11-2026) Unidades va alineada a la derecha: 32 px de margen para que no quede pegada a la columna Configuración
 const SEP_UNIDADES = { paddingRight: "var(--lm-space-40)" };
@@ -23,7 +23,7 @@ export default function ListadoPage() {
   const router = useRouter();
   const snack = useSnackbar();
 
-  const [demo, setDemo] = useState<Demo>("normal");
+  const [demo, setDemo] = useDemo();
   const [fFlota, setFFlota] = useState("");
   const [fEstructura, setFEstructura] = useState("");
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
@@ -33,10 +33,6 @@ export default function ListadoPage() {
   // Modificar nombre y descripción de una flota (las configuraciones no tienen)
   const [editando, setEditando] = useState<Flota | null>(null);
 
-  useEffect(() => {
-    const d = new URLSearchParams(window.location.search).get("demo") as Demo | null;
-    if (d) setDemo(d);
-  }, []);
 
   const configs = store.configs.filter((c) => c.guardada);
   const deFlota = (f: Flota) => configs.filter((c) => c.flotaId === f.id);
@@ -356,17 +352,3 @@ function DialogNuevaFlota({ existentes, onClose, onCrear }: {
 }
 
 /** Controles para revisar los estados de pantalla del prototipo (no forman parte del producto). */
-function PieDemo({ demo, setDemo, onReset }: { demo: Demo; setDemo: (d: Demo) => void; onReset: () => void }) {
-  return (
-    <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
-      <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
-      {(["normal", "cargando", "vacio", "error"] as Demo[]).map((d) => (
-        <button key={d} className="lm-chip" aria-pressed={demo === d} onClick={() => setDemo(d)}>
-          {{ normal: "Con datos", cargando: "Cargando", vacio: "Vacío", error: "Error" }[d]}
-        </button>
-      ))}
-      <span className="grow" />
-      <Button variant="text" icon="restart_alt" onClick={onReset}>Restablecer datos de ejemplo</Button>
-    </footer>
-  );
-}
