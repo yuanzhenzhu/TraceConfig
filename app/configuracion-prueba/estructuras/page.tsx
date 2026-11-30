@@ -6,7 +6,7 @@
 
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, Field, Icon, IconButton, InfoTooltip, Loading, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, Field, Icon, IconButton, InfoTooltip, Loading, useSnackbar } from "@/components/ds";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { MenuSubmenu } from "@/components/configuracion-prueba/menu-submenu";
 import type { Configuracion, Estructura } from "@/lib/model";
@@ -55,10 +55,9 @@ export default function EstructurasPage() {
             <Icon name={verSinEstructura ? "expand_less" : "expand_more"} />
           </button>
           {verSinEstructura && (
+            // (30-11-2026) Sin columnas: solo el nombre de la flota y la acción «Asignar estructura y unidades»
             <table id="flotas-sin-estructura" className="lm-table" style={{ marginTop: "var(--lm-space-15)" }}>
-              <thead>
-                <tr><th>Flota</th><th className="num">Unidades</th><th>Configuración</th><th className="actions"><span className="sr-only">Acciones</span></th></tr>
-              </thead>
+              <caption className="sr-only">Flotas sin estructura</caption>
               <tbody>
                 {sinEstructura.map((f) => (
                   <tr key={f.id}>
@@ -68,10 +67,8 @@ export default function EstructurasPage() {
                         {f.descripcion && <InfoTooltip text={f.descripcion} label={`Descripción de ${f.nombre}`} />}
                       </span>
                     </td>
-                    <td className="num">—</td>
-                    <td><Tag tone="attention">1/3</Tag></td>
                     <td className="actions">
-                      <Button variant="outlined" icon="settings" small onClick={() => router.push(`/configuracion-prueba/asignar/${f.id}`)}>Configurar</Button>
+                      <Button variant="outlined" small onClick={() => router.push(`/configuracion-prueba/asignar/${f.id}`)}>Asignar estructura y unidades</Button>
                     </td>
                   </tr>
                 ))}
