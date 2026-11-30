@@ -5,7 +5,7 @@
 // dentro del asistente, para cambiar las unidades (la estructura ya está confirmada) o consultarlas. No muestra la estructura.
 
 import { useState, type ReactNode } from "react";
-import { Button, Field, InfoTooltip } from "../ds";
+import { Button, InfoTooltip } from "../ds";
 import { useStore } from "@/lib/store";
 import type { Estructura } from "@/lib/model";
 
@@ -51,14 +51,14 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
           pero con el valor bien legible (on-surface al 100%, no al 38% del estado Disabled). */}
       {soloLectura && (
         <div className="row gap-20 wrap" style={{ alignItems: "flex-start" }}>
-          <Field label="Nº de unidades" htmlFor="cfg-unid-ro" style={{ width: 300 }}>
-            <input id="cfg-unid-ro" className="lm-input" value={unidades ?? ""} readOnly aria-readonly="true" tabIndex={-1} style={NO_EDITABLE} />
-          </Field>
-          <Field label="Estructura" htmlFor="cfg-est-ro" style={{ width: 300 }}>
-            <input id="cfg-est-ro" className="lm-input" value={elegida?.nombre ?? ""} readOnly aria-readonly="true" tabIndex={-1} style={NO_EDITABLE} />
-          </Field>
+          <Campo>
+            <input id="cfg-unid-ro" className="lm-input" aria-label="Nº de unidades" placeholder="Nº de unidades" value={unidades ?? ""} readOnly aria-readonly="true" tabIndex={-1} style={{ ...ALTO, ...NO_EDITABLE }} />
+          </Campo>
+          <Campo>
+            <input id="cfg-est-ro" className="lm-input" aria-label="Estructura" placeholder="Estructura" value={elegida?.nombre ?? ""} readOnly aria-readonly="true" tabIndex={-1} style={{ ...ALTO, ...NO_EDITABLE }} />
+          </Campo>
           {elegida && (
-            <span style={{ marginTop: "var(--lm-space-30)" }}>
+            <span className="row" style={{ height: "var(--lm-space-50)" }}>
               <InfoTooltip label={`Descripción de ${elegida.nombre}`} text={`${elegida.descripcion || "Sin descripción"}. Ya está confirmada y no se puede cambiar`} />
             </span>
           )}
@@ -66,19 +66,18 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
       )}
       {/* Sin estructuras disponibles solo se muestra el aviso */}
       {hay && !soloLectura && <div className="row gap-20 wrap" style={{ alignItems: "flex-start" }}>
-        <Field label="Nº de unidades" required htmlFor="cfg-unid" error={errUnidades} style={{ width: 300 }}
-          support={minUnidades !== undefined ? `Ahora tiene ${minUnidades} unidades. Indica el nuevo total` : undefined}>
-          <input id="cfg-unid" className="lm-input" inputMode="numeric" value={texto} placeholder="Por ejemplo: 12" readOnly={soloLectura}
-            aria-invalid={!!errUnidades} onChange={(e) => setTexto(e.target.value.replace(/[^\d]/g, ""))} />
-        </Field>
-        <Field label="Estructura" required htmlFor="cfg-est" error={errEstructura} style={{ width: 300 }}>
-          <select id="cfg-est" className="lm-select" value={estId} disabled={!hay || estructuraFija || soloLectura}
-            aria-invalid={!!errEstructura} onChange={(e) => setEstId(e.target.value)}>
-            <option value="">{hay ? "Elige una estructura" : "No hay estructuras disponibles"}</option>
+        <Campo error={errUnidades} support={minUnidades !== undefined ? `Ahora tiene ${minUnidades} unidades. Indica el nuevo total` : undefined}>
+          <input id="cfg-unid" className="lm-input" inputMode="numeric" value={texto} placeholder="Nº de unidades" aria-label="Nº de unidades" aria-required="true" readOnly={soloLectura}
+            aria-invalid={!!errUnidades} style={ALTO} onChange={(e) => setTexto(e.target.value.replace(/[^\d]/g, ""))} />
+        </Campo>
+        <Campo error={errEstructura}>
+          <select id="cfg-est" className="lm-select" value={estId} disabled={!hay || estructuraFija || soloLectura} aria-label="Estructura" aria-required="true"
+            aria-invalid={!!errEstructura} style={{ ...ALTO, ...(estId ? {} : { color: "var(--lm-sys-on-surface-variant)" }) }} onChange={(e) => setEstId(e.target.value)}>
+            <option value="">{hay ? "Estructura" : "No hay estructuras disponibles"}</option>
             {lista.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
           </select>
-        </Field>
-        <span className="row gap-20" style={{ marginTop: "var(--lm-space-30)" }}>
+        </Campo>
+        <span className="row gap-20" style={{ height: "var(--lm-space-50)" }}>
           <InfoTooltip label="Información de la estructura"
             text={elegida
               ? `${elegida.nombre}: ${elegida.descripcion || "sin descripción"}${estructuraFija ? ". Ya está confirmada y no se puede cambiar" : ""}`
@@ -89,6 +88,19 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
     </section>
   );
 }
+
+/** (Prueba, 30-11-2026) Campos sin etiqueta encima: el nombre va dentro, como placeholder (matFormField de 40 px del Figma).
+ *  La etiqueta queda en aria-label; el error o el texto de ayuda siguen saliendo debajo. */
+function Campo({ children, error, support }: { children: React.ReactNode; error?: string; support?: string }) {
+  return (
+    <div className="lm-field" style={{ width: "calc(var(--lm-space-100) * 4 + var(--lm-space-20))" }}>
+      {children}
+      {error ? <span className="lm-field__support lm-field__support--error" role="alert">{error}</span>
+        : support ? <span className="lm-field__support">{support}</span> : null}
+    </div>
+  );
+}
+const ALTO: React.CSSProperties = { height: "var(--lm-space-50)" };
 
 /** Campo no editable pero legible: contenedor como Disabled (on-surface al 12 %), contenido on-surface al 100 %. */
 const NO_EDITABLE: React.CSSProperties = {

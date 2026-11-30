@@ -14,6 +14,7 @@ import { driversIniciales, plantillasIniciales } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { StepperPrueba } from "@/components/configuracion-prueba/stepper";
 import { TarjetaConfiguracion } from "@/components/configuracion-prueba/tarjeta-configuracion";
+import { DialogAviso } from "@/components/configuracion-prueba/dialog-aviso";
 
 export default function AsignarEstructuraPage() {
   const { flotaId } = useParams<{ flotaId: string }>();
@@ -95,15 +96,11 @@ export default function AsignarEstructuraPage() {
         <button className="lm-chip" aria-pressed={sinEstructuras} onClick={() => setSinEstructuras(true)}>Sin estructuras disponibles</button>
       </footer>
 
+      {/* (30-11-2026) Según el Figma Main Trace 1213:64110: dialog con estado (círculo con priority_high), cerrar y botón Asignar */}
       {pendiente && elegida && (
-        <Dialog
-          title={`¿Usar ${elegida.nombre} en esta configuración?`}
-          message="Una vez confirmada, no se podrá cambiar. Si después necesitas otra estructura, tendrás que crear de nuevo la configuración."
-          onClose={() => setPendiente(null)}
-          footer={<>
-            <Button variant="outlined" onClick={() => setPendiente(null)}>Cancelar</Button>
-            <Button onClick={aceptar}>Aceptar</Button>
-          </>} />
+        <DialogAviso titulo={`¿Asignar ${elegida.nombre} a esta configuración?`}
+          mensaje="Una vez confirmada, no se podrá cambiar. Si después necesitas otra estructura, tendrás que crear de nuevo la configuración"
+          accion="Asignar" onAccion={aceptar} onClose={() => setPendiente(null)} />
       )}
     </main>
   );
