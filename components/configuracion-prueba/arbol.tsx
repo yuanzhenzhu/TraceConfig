@@ -3,7 +3,7 @@
 // Vista y editor de estructuras (HU-05, HU-07, HU-08, HU-09).
 
 import { useMemo, useState, type DragEvent, type ReactNode } from "react";
-import { Banner, Icon, IconButton, Menu, SearchInput, Tag, useSnackbar } from "../ds";
+import { Banner, Button, Icon, IconButton, Menu, SearchInput, Tag, useSnackbar } from "../ds";
 import {
   CATEGORIAS, buscar, clonar, contarHuecos, insertarHijo, nodo, nombreSiguiente, quitar, recorrer,
   type Nodo,
@@ -64,8 +64,8 @@ export function ArbolVista({ raiz }: { raiz: Nodo }) {
 
 /* ---------- Editor ---------- */
 export function EditorEstructura({
-  raiz, onChange, soloExtremos,
-}: { raiz: Nodo; onChange: (r: Nodo) => void; soloExtremos?: boolean }) {
+  raiz, onChange, soloExtremos, onUsarExistente,
+}: { raiz: Nodo; onChange: (r: Nodo) => void; soloExtremos?: boolean; onUsarExistente?: () => void }) {
   const snack = useSnackbar();
   const [sel, setSel] = useState<string>(raiz.id);
   const [busca, setBusca] = useState("");
@@ -142,6 +142,35 @@ export function EditorEstructura({
           </div>
         </aside>
 
+        {/* (Prueba, 30-11-2026) Estructura nueva y vacía: zona de inicio del Figma Main Trace 1129:10658.
+            Zona discontinua donde se suelta el primer componente, con dos tarjetas: «Desde cero» y «Partir desde una estructura». */}
+        {raiz.hijos.length === 0 && onUsarExistente ? (
+          <section aria-label="Árbol de la estructura"
+            onDragOver={(e) => { e.preventDefault(); setSobre(raiz.id); }}
+            onDragLeave={() => setSobre(null)}
+            onDrop={(e) => onDrop(e, raiz.id)}
+            className="row gap-20"
+            style={{
+              justifyContent: "center", alignItems: "center", flexWrap: "wrap", minHeight: "calc(var(--lm-space-100) * 4)",
+              padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)",
+              border: `1px dashed ${sobre === raiz.id ? "var(--lm-sys-primary)" : "var(--lm-sys-outline-variant)"}`,
+              background: sobre === raiz.id ? "var(--lm-sys-secondary-container)" : undefined,
+            }}>
+            <div className="stack gap-20" style={{ width: "calc(var(--lm-space-100) * 2.5)", padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", border: "1px dashed var(--lm-sys-outline-variant)", color: "var(--lm-sys-on-surface-variant)" }}>
+              <div className="stack gap-10">
+                <span className="lm-title-small">Desde cero</span>
+                <span className="lm-body-small">Arrastra un componente de la lista y suéltalo <strong>aquí</strong>. Será el primer nodo del árbol</span>
+              </div>
+            </div>
+            <div className="stack gap-20" style={{ width: "calc(var(--lm-space-100) * 2.5)", padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", background: "var(--lm-sys-surface-container-low)", color: "var(--lm-sys-on-surface-variant)", alignItems: "flex-start" }}>
+              <div className="stack gap-10">
+                <span className="lm-title-small">Partir desde una estructura</span>
+                <span className="lm-body-small">Copia una estructura existente como base. La original no se modifica</span>
+              </div>
+              <Button variant="text" small onClick={onUsarExistente}>Usar estructura existente</Button>
+            </div>
+          </section>
+        ) : (
         <section className="lm-card" aria-label="Árbol de la estructura">
           <div className="row gap-10" style={{ marginBottom: "var(--lm-space-10)" }}>
             <span className="lm-title-small grow">Estructura · {contarHuecos(raiz)} huecos</span>
@@ -183,6 +212,7 @@ export function EditorEstructura({
             </div>
           )}
         </section>
+        )}
       </div>
     </div>
   );

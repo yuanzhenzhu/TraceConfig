@@ -22,7 +22,7 @@ export default function EditarEstructuraPage() {
   const original = esNueva ? undefined : store.estructura(id);
 
   const [borrador, setBorrador] = useState<Estructura | null>(null);
-  const [origen, setOrigen] = useState<"cero" | "copia">("cero");
+  const [elegirBase, setElegirBase] = useState(false);
   const [base, setBase] = useState("");
   const [intentado, setIntentado] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
@@ -110,9 +110,12 @@ export default function EditarEstructuraPage() {
     );
   }
 
-  const partirDe = (o: "cero" | "copia", baseId: string) => {
+  const copiarDe = (baseId: string) => {
     const b = store.estructura(baseId);
-    setBorrador({ ...borrador, raiz: o === "copia" && b ? { ...clonar(b.raiz), nombre: "Tren" } : nodo("Tren", "Tren") });
+    if (!b) return;
+    setBorrador({ ...borrador, raiz: { ...clonar(b.raiz), nombre: "Tren" } });
+    setElegirBase(false);
+    snack(`Estructura copiada de ${b.nombre}`);
   };
 
   return (
@@ -161,22 +164,12 @@ export default function EditarEstructuraPage() {
                 onChange={(e) => setBorrador({ ...borrador, descripcion: e.target.value })} />
             </Field>
           </div>
-          {esNueva && (
-            <fieldset className="row gap-30" style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend className="lm-field__label" style={{ marginBottom: "var(--lm-space-10)" }}>Punto de partida</legend>
-              <label className="lm-radio"><input type="radio" name="origen" checked={origen === "cero"} onChange={() => { setOrigen("cero"); partirDe("cero", base); }} />Desde cero</label>
-              <label className="lm-radio"><input type="radio" name="origen" checked={origen === "copia"} onChange={() => { const b = base || store.estructuras[0]?.id; setBase(b); setOrigen("copia"); partirDe("copia", b); }} />Copiar una estructura existente</label>
-              {origen === "copia" && (
-                <select className="lm-select lm-select--dense" style={{ width: 240 }} aria-label="Estructura de partida" value={base}
-                  onChange={(e) => { setBase(e.target.value); partirDe("copia", e.target.value); }}>
-                  {store.estructuras.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-                </select>
-              )}
-            </fieldset>
-          )}
+          {/* (30-11-2026) El punto de partida ya no va en radios: con la estructura vacía, la zona derecha del editor
+              muestra «Desde cero» (arrastrar el primer componente) y «Partir desde una estructura» (Figma 1129:10658) */}
           {/* (Prueba) Las propiedades de hueco se definen en su propio apartado (Configuración › Propiedades de hueco) */}
           {errVacia && <Banner type="error">La estructura está vacía: añade al menos un elemento</Banner>}
-          <EditorEstructura soloExtremos={enUso} raiz={borrador.raiz} onChange={(raiz) => setBorrador({ ...borrador, raiz })} />
+          <EditorEstructura soloExtremos={enUso} raiz={borrador.raiz} onChange={(raiz) => setBorrador({ ...borrador, raiz })}
+            onUsarExistente={esNueva ? () => { setBase(base || store.estructuras[0]?.id || ""); setElegirBase(true); } : undefined} />
         </section>
       </div>
 
@@ -191,6 +184,21 @@ export default function EditarEstructuraPage() {
           <Button onClick={guardar}>{esNueva ? (cfg ? "Crear y volver al asistente" : flotaAsignar ? "Crear y volver" : "Crear estructura") : "Guardar cambios"}</Button>
         </div>
       </footer>
+
+      {elegirBase && (
+        <Dialog title="Partir desde una estructura" onClose={() => setElegirBase(false)}
+          message="Se copia su árbol como base. La original no se modifica"
+          footer={<>
+            <Button variant="outlined" onClick={() => setElegirBase(false)}>Cancelar</Button>
+            <Button onClick={() => copiarDe(base)}>Usar estructura</Button>
+          </>}>
+          <Field label="Estructura" htmlFor="e-base">
+            <select id="e-base" className="lm-select" value={base} onChange={(e) => setBase(e.target.value)}>
+              {store.estructuras.map((e) => <option key={e.id} value={e.id}>{e.nombre} · {contarHuecos(e.raiz)} huecos</option>)}
+            </select>
+          </Field>
+        </Dialog>
+      )}
 
       {confirmar && (
         <Dialog large title={`¿Aplicar los cambios en ${usos.length} configuraciones?`} onClose={() => setConfirmar(false)}
