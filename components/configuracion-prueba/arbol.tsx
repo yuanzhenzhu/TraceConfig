@@ -3,6 +3,7 @@
 // Vista y editor de estructuras (HU-05, HU-07, HU-08, HU-09).
 
 import { useMemo, useState, type DragEvent, type ReactNode } from "react";
+import { AvisoFlotante } from "./aviso-flotante";
 import { Banner, Button, Icon, IconButton, Menu, SearchInput, Tag, useSnackbar } from "../ds";
 import {
   CATEGORIAS, buscar, clonar, contarHuecos, insertarHijo, nodo, nombreSiguiente, quitar, recorrer,
@@ -71,6 +72,8 @@ export function EditorEstructura({
   const [busca, setBusca] = useState("");
   const [portapapeles, setPortapapeles] = useState<Nodo | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);
+  // (Prueba, 30-11-2026) Estructura en uso: al intentar mover o eliminar un nivel intermedio sale el aviso flotante (Figma 1268:81626)
+  const [avisoExtremos, setAvisoExtremos] = useState(false);
   const seleccionado = buscar(raiz, sel) ?? raiz;
   const categorias = useMemo(() => CATEGORIAS.filter((c) => c !== "Tren" && c.toLowerCase().includes(busca.toLowerCase())), [busca]);
 
@@ -90,7 +93,7 @@ export function EditorEstructura({
     snack(`${copia.nombre} pegado en ${padre.nombre}`);
   };
   const eliminar = (n: Nodo) => {
-    if (soloExtremos && n.hijos.length) { snack("Solo se pueden eliminar extremos: primero elimina sus hijos"); return; }
+    if (soloExtremos && n.hijos.length) { setAvisoExtremos(true); return; }
     onChange(quitar(raiz, n.id));
     if (sel === n.id) setSel(raiz.id);
     snack(`${n.nombre} eliminado`);
@@ -109,7 +112,8 @@ export function EditorEstructura({
     const cat = e.dataTransfer.getData("lm/categoria");
     const id = e.dataTransfer.getData("lm/nodo");
     if (cat) anadir(destino, cat);
-    else if (id && !soloExtremos) mover(id, destino);
+    else if (id && soloExtremos) setAvisoExtremos(true);
+    else if (id) mover(id, destino);
   };
 
   return (
@@ -123,6 +127,10 @@ export function EditorEstructura({
         <Banner type="info">
           Arrastra categorías al árbol o selecciona un elemento y pulsa una categoría. Cuando guardes las unidades, la estructura solo podrá modificarse por los extremos.
         </Banner>
+      )}
+      {avisoExtremos && (
+        <AvisoFlotante titulo="Solo se puede modificar por los extremos" onClose={() => setAvisoExtremos(false)}
+          texto="Puedes añadir elementos nuevos y eliminar extremos, pero no mover ni eliminar niveles intermedios" />
       )}
       <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: "var(--lm-space-20)", alignItems: "start" }}>
         <aside className="lm-card stack gap-10" aria-label="Lista de categorías">
@@ -183,7 +191,7 @@ export function EditorEstructura({
             return (
               <div
                 className="row gap-10 grow"
-                draggable={!esRaiz && !soloExtremos}
+                draggable={!esRaiz}
                 onDragStart={(e) => e.dataTransfer.setData("lm/nodo", n.id)}
                 onDragOver={(e) => { e.preventDefault(); setSobre(n.id); }}
                 onDragLeave={() => setSobre((s) => (s === n.id ? null : s))}
@@ -201,7 +209,7 @@ export function EditorEstructura({
                   { label: "Copiar", icon: "content_copy", onSelect: () => { setPortapapeles(n); snack(`${n.nombre} copiado`); }, disabled: esRaiz },
                   { label: portapapeles ? `Pegar ${portapapeles.nombre} dentro` : "Pegar dentro", icon: "add", onSelect: () => pegar(n.id), disabled: !portapapeles },
                   "divider",
-                  { label: "Eliminar", icon: "delete", danger: true, onSelect: () => eliminar(n), disabled: esRaiz || (soloExtremos && n.hijos.length > 0) },
+                  { label: "Eliminar", icon: "delete", danger: true, onSelect: () => eliminar(n), disabled: esRaiz },
                 ]} />
               </div>
             );

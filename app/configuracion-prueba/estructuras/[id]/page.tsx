@@ -12,6 +12,7 @@ import { ArbolVista, EditorEstructura } from "@/components/configuracion-prueba/
 import { clonar, contarHuecos, diferencia, nodo, nuevoId, type Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
+import { DialogGuardarEstructura } from "@/components/configuracion-prueba/dialog-guardar-estructura";
 import { DialogCargarEstructura } from "@/components/configuracion-prueba/dialog-cargar-estructura";
 
 export default function EditarEstructuraPage() {
@@ -70,7 +71,7 @@ export default function EditarEstructuraPage() {
   const volverA = cfg ? `/configuracion-prueba/${cfg.id}?paso=1` : volverAsignar || "/configuracion-prueba/estructuras";
   const nombreCfg = cfg ? etiquetaCfg(store, cfg) || "la configuración" : "";
 
-  const guardar = () => {
+  const guardar = (irARecepcion = false) => {
     setIntentado(true);
     if (!borrador.nombre.trim() || borrador.raiz.hijos.length === 0 || nombreRepetido) return;
     if (enUso && (hayCambiosArbol || hayCambiosHuecos) && !confirmar) { setConfirmar(true); return; }
@@ -79,6 +80,7 @@ export default function EditarEstructuraPage() {
       ? `Estructura "${borrador.nombre}" modificada en ${usos.length} configuraciones`
       : `Estructura "${borrador.nombre}" guardada`);
     if (cfg && esNueva) store.actualizarConfig(cfg.id, { estructuraId: borrador.id, estructuraNueva: true });
+    if (irARecepcion) { router.push("/configuracion-prueba/recepcion-unidad"); return; }
     if (flotaAsignar && esNueva) { router.push(`${volverAsignar}${volverAsignar.includes("?") ? "&" : "?"}estructura=${borrador.id}`); return; }
     router.push(volverA);
   };
@@ -142,7 +144,7 @@ export default function EditarEstructuraPage() {
         {/* (30-11-2026) Cancelar y Guardar arriba a la derecha, en la cabecera (Figma Nueva estructura), al crear y al modificar */}
         <div className="lm-header__actions">
           <Button variant="outlined" onClick={() => router.push(volverA)}>{cfg ? "Cancelar y volver al asistente" : flotaAsignar ? "Cancelar y volver" : "Cancelar"}</Button>
-          <Button onClick={guardar}>{esNueva && cfg ? "Crear y volver al asistente" : esNueva && flotaAsignar ? "Crear y volver" : "Guardar"}</Button>
+          <Button onClick={() => guardar()}>{esNueva && cfg ? "Crear y volver al asistente" : esNueva && flotaAsignar ? "Crear y volver" : "Guardar"}</Button>
         </div>
       </div>
 
@@ -195,39 +197,11 @@ export default function EditarEstructuraPage() {
         <DialogCargarEstructura estructuras={store.estructuras} onClose={() => setElegirBase(false)} onUsar={copiarDe} />
       )}
 
+      {/* (30-11-2026) Al guardar cambios en una estructura en uso: pop up del Figma 1268:82300 */}
       {confirmar && (
-        <Dialog large title={`¿Aplicar los cambios en ${usos.length} configuraciones?`} onClose={() => setConfirmar(false)}
-          message={`La estructura "${borrador.nombre}" es común: el cambio se aplica a todas las configuraciones que la usan. No se guardan versiones anteriores.`}
-          footer={<>
-            <Button variant="outlined" onClick={() => setConfirmar(false)}>Cancelar</Button>
-            <Button onClick={guardar}>Aplicar en {usos.length} configuraciones</Button>
-          </>}>
-          <div className="row gap-20">
-            {hayCambiosHuecos && <Tag tone="primary" icon="radio_button_checked">Propiedades de hueco modificadas</Tag>}
-            {dif.anadidos.length > 0 && <Tag tone="success" icon="add">{dif.anadidos.length} {dif.anadidos.length === 1 ? "hueco añadido" : "huecos añadidos"} por unidad</Tag>}
-            {dif.eliminados.length > 0 && <Tag tone="error" icon="remove">{dif.eliminados.length} {dif.eliminados.length === 1 ? "hueco eliminado" : "huecos eliminados"} por unidad</Tag>}
-          </div>
-          <table className="lm-table">
-            <thead><tr><th>Flota</th><th>Estado</th><th className="num">Unidades afectadas</th></tr></thead>
-            <tbody>
-              {usos.map((c) => {
-                const f = store.flotas.find((x) => x.id === c.flotaId);
-                return (
-                  <tr key={c.id}>
-                    <td className="emph">{f?.nombre}</td>
-                    <td>{c.estado === "activa" ? <Tag tone="success">Activa</Tag> : <Tag tone="attention">Sin plantillas</Tag>}</td>
-                    <td className="num">{c.unidades}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {dif.anadidos.length > 0 && (
-            <Banner type="info">
-              Los huecos nuevos quedarán sin datos hasta que se cargue su plantilla ({[...new Set(dif.anadidos.map((n) => n.categoria))].join(", ")}). Heredan los drivers de su padre.
-            </Banner>
-          )}
-        </Dialog>
+        <DialogGuardarEstructura hayAnadidos={dif.anadidos.length > 0} onClose={() => setConfirmar(false)}
+          filas={flotasUso.map((flota) => ({ flota, unidades: usos.filter((c) => store.flotas.find((x) => x.id === c.flotaId)?.nombre === flota).reduce((t, c) => t + (c.unidades ?? 0), 0) }))}
+          onGuardar={() => guardar()} onGuardarYRecepcion={() => guardar(true)} />
       )}
     </main>
   );
