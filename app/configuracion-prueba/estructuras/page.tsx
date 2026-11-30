@@ -136,7 +136,7 @@ export default function EstructurasPage() {
                         <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
                           {/* (30-11-2026) Menú del Figma: Consultar y Modificar › Nombre y descripción / Estructura.
                               La estructura solo se puede modificar si todas las configuraciones que la usan tienen sus plantillas (ninguna en 2/3);
-                              si no, al pulsar «Estructura» sale el aviso «Faltan plantillas por subir». */}
+                              si no, al pulsar «Estructura» sale el aviso «No se puede modificar la estructura». */}
                           <MenuSubmenu label={`Acciones de ${e.nombre}`} items={[
                             { label: "Consultar", icon: "search", onSelect: () => router.push(`/configuracion-prueba/estructuras/${e.id}?consultar=1`) },
                             { label: "Modificar", icon: "edit", sub: [
@@ -170,8 +170,10 @@ export default function EstructurasPage() {
       <PieDemo demo={demo} setDemo={setDemo} onReset={() => { store.restablecer(); snack("Datos de ejemplo restablecidos"); }} />
 
       {bloqueada && (
-        <DialogAviso titulo="Faltan plantillas por subir"
-          mensaje={`Para modificar ${bloqueada.est.nombre}, todas las configuraciones que la usan deben tener sus plantillas cargadas. Sin terminar: ${bloqueada.pendientes.map((c) => etiquetaCfg(store, c)).join(", ")}`}
+        <DialogAviso titulo="No se puede modificar la estructura"
+          mensaje={bloqueada.pendientes.length === 1
+            ? `${etiquetaCfg(store, bloqueada.pendientes[0])} está en proceso de configuración. Hasta que termine, no se puede modificar ${bloqueada.est.nombre}`
+            : `${enumerar(bloqueada.pendientes.map((c) => etiquetaCfg(store, c)))} están en proceso de configuración. Hasta que terminen, no se puede modificar ${bloqueada.est.nombre}`}
           accion="Completar configuración" onClose={() => setBloqueada(null)}
           onAccion={() => {
             const { pendientes } = bloqueada; setBloqueada(null);
@@ -209,3 +211,6 @@ function DialogNombre({ est, otras, onClose, onGuardar }: { est: Estructura; otr
     </Dialog>
   );
 }
+
+/** «A», «A y B», «A, B y C» */
+const enumerar = (l: string[]) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} y ${l[l.length - 1]}`);
