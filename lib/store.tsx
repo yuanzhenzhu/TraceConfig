@@ -77,19 +77,20 @@ function semilla(variante?: Variante): Estado {
   }
 
   // (Prueba de Configuración, 30-11-2026) Solo en la copia de la prueba, para enseñar los tres estados con datos:
-  // Tranvía Norte en 1/3 (sin configuración) y Cercanías Sur en 2/3 (Estructura 3, 6 unidades ficticias, faltan plantillas).
+  // Tranvía Norte en 1/3 (sin configuración) y Cercanías Sur en 2/3 (6 unidades ficticias, faltan plantillas).
+  // Cercanías Sur usa la Estructura 1, como Metro Línea 1 (Serie A), para enseñar dos flotas con la misma estructura.
   // Los demás módulos siguen con los datos del Excel.
   if (variante === "prueba") {
     const tn = idFlota("Tranvía Norte");
     for (let i = configs.length - 1; i >= 0; i--) if (configs[i].flotaId === tn) configs.splice(i, 1);
     const cs = idFlota("Cercanías Sur");
-    const e3 = estructuras.find((e) => e.id === idEstructura("Estructura 3"));
-    if (e3 && flotas.some((f) => f.id === cs) && !configs.some((c) => c.flotaId === cs)) {
+    const est = estructuras.find((e) => e.id === idEstructura("Estructura 1"));
+    if (est && flotas.some((f) => f.id === cs) && !configs.some((c) => c.flotaId === cs)) {
       configs.push(base(cs, {
         id: idConfig("Cercanías Sur", ""), nombre: "", descripcion: "", unica: true,
-        estructuraId: e3.id, unidades: 6, guardada: true,
-        drivers: { ...driversIniciales(e3.raiz), estructuraId: e3.id },
-        plantillas: { ...plantillasIniciales(e3.raiz), [e3.raiz.categoria]: "cargada" },
+        estructuraId: est.id, unidades: 6, guardada: true,
+        drivers: { ...driversIniciales(est.raiz), estructuraId: est.id },
+        plantillas: { ...plantillasIniciales(est.raiz), [est.raiz.categoria]: "cargada" },
         pasoActual: 3, estado: "en-configuracion", actualizada: new Date(Date.UTC(2026, 10, 20, 9)).toISOString(),
       }));
     }
@@ -145,7 +146,8 @@ export const useStore = () => {
 
 /** variante «prueba»: estado aparte (otra clave de localStorage) para la Prueba de Configuración. Sin variante, como siempre. */
 export function StoreProvider({ children, variante }: { children: ReactNode; variante?: Variante }) {
-  const clave = variante ? `${CLAVE}-${variante}` : CLAVE;
+  // -v2: Cercanías Sur pasa de la Estructura 3 a la 1 (se descarta la copia guardada anterior)
+  const clave = variante ? `${CLAVE}-${variante}-v2` : CLAVE;
   const [estado, setEstado] = useState<Estado>({ flotas: [], configs: [], estructuras: [], propsCategoria: {}, almacenes: [], media: {} });
   const [listo, setListo] = useState(false);
 
