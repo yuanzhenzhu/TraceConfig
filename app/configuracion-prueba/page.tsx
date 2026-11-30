@@ -39,14 +39,8 @@ export default function ListadoPage() {
   const configs = store.configs.filter((c) => c.guardada);
   const deFlota = (f: Flota) => configs.filter((c) => c.flotaId === f.id);
 
-  // Flotas con alguna configuración en 2/3 salen desplegadas por defecto.
-  useEffect(() => {
-    if (!store.listo) return;
-    const ini: Record<string, boolean> = {};
-    store.flotas.forEach((f) => { ini[f.id] = configs.some((c) => c.flotaId === f.id && c.estado === "en-configuracion"); });
-    setAbiertas((a) => ({ ...ini, ...a }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.listo]);
+  // (30-11-2026) Al entrar, la lista muestra solo las flotas, todas plegadas: sus configuraciones salen debajo al desplegar cada una.
+  // (Antes las flotas con alguna configuración en 2/3 salían desplegadas.)
 
   const filas = useMemo(() => {
     return store.flotas
