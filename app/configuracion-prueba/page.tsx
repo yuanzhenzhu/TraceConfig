@@ -24,7 +24,6 @@ export default function ListadoPage() {
   const [demo, setDemo] = useState<Demo>("normal");
   const [fFlota, setFFlota] = useState("");
   const [fEstructura, setFEstructura] = useState("");
-  const [fEstado, setFEstado] = useState("");
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
   const [pagina, setPagina] = useState(0);
   const [dialogFlota, setDialogFlota] = useState(false);
@@ -53,22 +52,16 @@ export default function ListadoPage() {
     return store.flotas
       .map((f) => {
         const cs = configs.filter((c) => c.flotaId === f.id)
-          .filter((c) => !fEstructura || c.estructuraId === fEstructura)
-          .filter((c) => !fEstado || c.estado === fEstado);
+          .filter((c) => !fEstructura || c.estructuraId === fEstructura);
         return { f, cs };
       })
       .filter(({ f }) => !fFlota || f.id === fFlota)
-      .filter(({ f, cs }) => {
-        if (!fEstructura && !fEstado) return true;
-        if (fEstado === "sin" ) return deFlota(f).length === 0;
-        return cs.length > 0;
-      })
-      .map(({ f, cs }) => (fEstado === "sin" ? { f, cs: [] } : { f, cs }));
+      .filter(({ cs }) => !fEstructura || cs.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.flotas, store.configs, fFlota, fEstructura, fEstado]);
+  }, [store.flotas, store.configs, fFlota, fEstructura]);
 
   const visibles = filas.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
-  const hayFiltros = !!(fFlota || fEstructura || fEstado);
+  const hayFiltros = !!(fFlota || fEstructura);
   const flotasDemo = demo === "vacio" ? [] : visibles;
 
   // (Prueba) Las configuraciones se crean en Asignar estructura: cada una es una estructura y su nº de unidades.
@@ -110,16 +103,8 @@ export default function ListadoPage() {
               {store.estructuras.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
             </select>
           </Field>
-          <Field label="Configuración" htmlFor="f-estado">
-            <select id="f-estado" className="lm-select lm-select--dense" value={fEstado} onChange={(e) => { setFEstado(e.target.value); setPagina(0); }}>
-              <option value="">Todos</option>
-              <option value="sin">1/3</option>
-              <option value="en-configuracion">2/3</option>
-              <option value="activa">En uso</option>
-            </select>
-          </Field>
           {hayFiltros && (
-            <Button variant="text" icon="restart_alt" onClick={() => { setFFlota(""); setFEstructura(""); setFEstado(""); }}>
+            <Button variant="text" icon="restart_alt" onClick={() => { setFFlota(""); setFEstructura(""); }}>
               Restablecer
             </Button>
           )}
@@ -138,7 +123,7 @@ export default function ListadoPage() {
             action={<Button variant="outlined" icon="add" onClick={() => setDialogFlota(true)}>Añadir flota</Button>} />
         ) : flotasDemo.length === 0 ? (
           <EmptyState icon="search_off" title="No hay resultados" text="Ninguna flota coincide con los filtros seleccionados"
-            action={<Button variant="outlined" onClick={() => { setFFlota(""); setFEstructura(""); setFEstado(""); }}>Restablecer filtros</Button>} />
+            action={<Button variant="outlined" onClick={() => { setFFlota(""); setFEstructura(""); }}>Restablecer filtros</Button>} />
         ) : (
           <>
             <table className="lm-table">
