@@ -89,9 +89,9 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
                   <td><label className="lm-check"><input type="checkbox" checked={!!a} disabled={soloLectura} onChange={(e) => toggle(p.id, e.target.checked)} aria-label={`Asignar ${p.nombre} a ${sel}`} /></label></td>
                   <td className={a ? "emph" : ""}>{p.nombre}</td>
                   <td>
-                    <label className="lm-toggle lm-toggle--small">
-                      <input type="checkbox" role="switch" disabled={soloLectura || !a} checked={!!a?.historico} onChange={(e) => historico(p.id, e.target.checked)} aria-label={`Guardar histórico de ${p.nombre}`} />
-                      <span className={a ? "" : "muted"}>{a?.historico ? "Sí" : "No"}</span>
+                    {/* (Prueba, 30-11-2026) Checkbox en lugar de toggle */}
+                    <label className="lm-check">
+                      <input type="checkbox" disabled={soloLectura || !a} checked={!!a?.historico} onChange={(e) => historico(p.id, e.target.checked)} aria-label={`Guardar histórico de ${p.nombre}`} />
                     </label>
                   </td>
                 </tr>
