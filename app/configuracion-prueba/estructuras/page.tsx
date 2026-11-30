@@ -7,8 +7,10 @@
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, Icon, IconButton, InfoTooltip, Loading, Tag, useSnackbar } from "@/components/ds";
+import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { MenuSubmenu } from "@/components/configuracion-prueba/menu-submenu";
-import type { Estructura } from "@/lib/model";
+import type { Configuracion, Estructura } from "@/lib/model";
+import { DialogAviso } from "@/components/configuracion-prueba/dialog-aviso";
 import { useStore } from "@/lib/store";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
 
@@ -21,6 +23,8 @@ export default function EstructurasPage() {
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
   // (30-11-2026) Modificar › Nombre y descripción, en un dialog
   const [editando, setEditando] = useState<Estructura | null>(null);
+  // Modificar › Estructura con alguna configuración en 2/3: aviso
+  const [bloqueada, setBloqueada] = useState<{ est: Estructura; pendientes: Configuracion[] } | null>(null);
   const [verSinEstructura, setVerSinEstructura] = useState(false);
   const sinEstructura = store.flotas.filter((f) => !store.configs.some((c) => c.flotaId === f.id && c.guardada));
 
@@ -131,12 +135,16 @@ export default function EstructurasPage() {
                       <td className="actions">
                         <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
                           {/* (30-11-2026) Menú del Figma: Consultar y Modificar › Nombre y descripción / Estructura.
-                              La estructura solo se puede modificar si todas las configuraciones que la usan tienen sus plantillas (ninguna en 2/3). */}
+                              La estructura solo se puede modificar si todas las configuraciones que la usan tienen sus plantillas (ninguna en 2/3);
+                              si no, al pulsar «Estructura» sale el aviso «Faltan plantillas por subir». */}
                           <MenuSubmenu label={`Acciones de ${e.nombre}`} items={[
                             { label: "Consultar", icon: "search", onSelect: () => router.push(`/configuracion-prueba/estructuras/${e.id}?consultar=1`) },
                             { label: "Modificar", icon: "edit", sub: [
                               { label: "Nombre y descripción", onSelect: () => setEditando(e) },
-                              { label: "Estructura", disabled: usos.some((c) => c.estado !== "activa"), onSelect: () => router.push(`/configuracion-prueba/estructuras/${e.id}`) },
+                              { label: "Estructura", onSelect: () => {
+                                const pendientes = usos.filter((c) => c.estado !== "activa");
+                                if (pendientes.length) setBloqueada({ est: e, pendientes }); else router.push(`/configuracion-prueba/estructuras/${e.id}`);
+                              } },
                             ] },
                           ]} />
                         </span>
@@ -160,6 +168,16 @@ export default function EstructurasPage() {
       </section>
 
       <PieDemo demo={demo} setDemo={setDemo} onReset={() => { store.restablecer(); snack("Datos de ejemplo restablecidos"); }} />
+
+      {bloqueada && (
+        <DialogAviso titulo="Faltan plantillas por subir"
+          mensaje={`Para modificar ${bloqueada.est.nombre}, todas las configuraciones que la usan deben tener sus plantillas cargadas. Sin terminar: ${bloqueada.pendientes.map((c) => etiquetaCfg(store, c)).join(", ")}`}
+          accion="Completar configuración" onClose={() => setBloqueada(null)}
+          onAccion={() => {
+            const { pendientes } = bloqueada; setBloqueada(null);
+            router.push(pendientes.length === 1 ? `/configuracion-prueba/${pendientes[0].id}` : "/configuracion-prueba");
+          }} />
+      )}
 
       {editando && (
         <DialogNombre est={editando} otras={store.estructuras.filter((x) => x.id !== editando.id).map((x) => x.nombre)}
