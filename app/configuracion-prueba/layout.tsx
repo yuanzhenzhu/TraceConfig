@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ds";
+import { StoreProvider } from "@/lib/store";
 
 // (Prueba, 27-11-2026) Menú lateral según el diseño del usuario.
 // (30-11-2026) Ajustado al Figma «Main Trace» (nodo 1123:6910):
@@ -53,7 +54,8 @@ export default function ConfiguracionLayout({ children }: { children: React.Reac
           })}
         </nav>
       </aside>
-      <div className="lm-shell__body">{children}</div>
+      {/* (30-11-2026) La prueba tiene su propia copia de los datos (Tranvía Norte en 1/3 y Cercanías Sur en 2/3) */}
+      <div className="lm-shell__body"><StoreProvider variante="prueba">{children}</StoreProvider></div>
     </div>
   );
 }

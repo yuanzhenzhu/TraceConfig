@@ -26,7 +26,10 @@ function base(flotaId: string, extra: Partial<Configuracion>): Configuracion {
 
 const flota = (f: Flota): Flota => f;
 
-function semilla(): Estado {
+/** «prueba»: copia de los datos solo para la Prueba de Configuración (ver el final de semilla). */
+export type Variante = "prueba";
+
+function semilla(variante?: Variante): Estado {
   // Punto de partida: el Excel común (datos/datos.xlsx). Flotas, estructuras, propiedades, configuraciones y almacenes vienen de ahí.
   // Lo que se configura dentro del prototipo (drivers por hueco, cálculo de media, avance del asistente) se fija aquí.
   const estructuras = ESTRUCTURAS.map((e) => ({ ...e, raiz: clonarConIds(e.raiz) }));
@@ -71,6 +74,25 @@ function semilla(): Estado {
     ["Tren", "Coche", "Puerta"].forEach((c) => { if (c in parcial) parcial[c] = "cargada"; });
     if ("Rueda" in parcial) parcial["Rueda"] = "errores";
     Object.assign(serieB, { drivers: { ...conCiclos, estructuraId: e2.id }, plantillas: parcial, intentosPlantilla: { Rueda: 1 }, pasoActual: 7, pasoMax: 7 });
+  }
+
+  // (Prueba de Configuración, 30-11-2026) Solo en la copia de la prueba, para enseñar los tres estados con datos:
+  // Tranvía Norte en 1/3 (sin configuración) y Cercanías Sur en 2/3 (Estructura 3, 6 unidades ficticias, faltan plantillas).
+  // Los demás módulos siguen con los datos del Excel.
+  if (variante === "prueba") {
+    const tn = idFlota("Tranvía Norte");
+    for (let i = configs.length - 1; i >= 0; i--) if (configs[i].flotaId === tn) configs.splice(i, 1);
+    const cs = idFlota("Cercanías Sur");
+    const e3 = estructuras.find((e) => e.id === idEstructura("Estructura 3"));
+    if (e3 && flotas.some((f) => f.id === cs) && !configs.some((c) => c.flotaId === cs)) {
+      configs.push(base(cs, {
+        id: idConfig("Cercanías Sur", ""), nombre: "", descripcion: "", unica: true,
+        estructuraId: e3.id, unidades: 6, guardada: true,
+        drivers: { ...driversIniciales(e3.raiz), estructuraId: e3.id },
+        plantillas: { ...plantillasIniciales(e3.raiz), [e3.raiz.categoria]: "cargada" },
+        pasoActual: 3, estado: "en-configuracion", actualizada: new Date(Date.UTC(2026, 10, 20, 9)).toISOString(),
+      }));
+    }
   }
 
   const media: Record<string, CalculoMedia[]> = {};
@@ -121,24 +143,26 @@ export const useStore = () => {
   return c;
 };
 
-export function StoreProvider({ children }: { children: ReactNode }) {
+/** variante «prueba»: estado aparte (otra clave de localStorage) para la Prueba de Configuración. Sin variante, como siempre. */
+export function StoreProvider({ children, variante }: { children: ReactNode; variante?: Variante }) {
+  const clave = variante ? `${CLAVE}-${variante}` : CLAVE;
   const [estado, setEstado] = useState<Estado>({ flotas: [], configs: [], estructuras: [], propsCategoria: {}, almacenes: [], media: {} });
   const [listo, setListo] = useState(false);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(CLAVE);
-      setEstado(raw ? JSON.parse(raw) : semilla());
+      const raw = localStorage.getItem(clave);
+      setEstado(raw ? JSON.parse(raw) : semilla(variante));
     } catch {
-      setEstado(semilla());
+      setEstado(semilla(variante));
     }
     setListo(true);
-  }, []);
+  }, [clave, variante]);
 
   useEffect(() => {
     if (!listo) return;
-    try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch { /* sin almacenamiento: el prototipo sigue funcionando */ }
-  }, [estado, listo]);
+    try { localStorage.setItem(clave, JSON.stringify(estado)); } catch { /* sin almacenamiento: el prototipo sigue funcionando */ }
+  }, [estado, listo, clave]);
 
   const crearFlota = useCallback((f: Pick<Flota, "nombre" | "descripcion">) => {
     const nueva = flota({ ...f, id: nuevoId("flota"), usaSms: true }); // de momento, en el prototipo todas las flotas usan SMS
@@ -207,7 +231,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setEstado((s) => ({ ...s, almacenes: s.almacenes.filter((x) => x.id !== id) }));
   }, []);
 
-  const restablecer = useCallback(() => setEstado(semilla()), []);
+  const restablecer = useCallback(() => setEstado(semilla(variante)), [variante]);
 
   // Si la flota tiene una sola estructura, su configuración se llama como la flota.
   const configs = useMemo(() => estado.configs.map((c) => (c.unica ? { ...c, nombre: estado.flotas.find((f) => f.id === c.flotaId)?.nombre ?? "", descripcion: "" } : c)), [estado.configs, estado.flotas]);
