@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Banner, Button, EmptyState, Field, Icon } from "../ds";
+import { Banner, Button, Field, Icon } from "../ds";
 import { useRouter } from "next/navigation";
 import { ArbolVista, ResumenArbol } from "./arbol";
 import { EditorDrivers } from "./drivers";
@@ -16,6 +16,7 @@ import {
   type Configuracion, type Estructura, type Flota, type Nodo,
 } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { Vacio } from "./vacio";
 
 export type PasoProps = {
   c: Configuracion;
@@ -197,7 +198,7 @@ export function Paso2({ c, set, est, soloLectura }: PasoProps) {
     <section className="lm-surface lm-surface--p24 stack gap-20">
       <h2 className="lm-title-medium" style={{ margin: 0 }}>Añadir valor a propiedades de hueco</h2>
       {n === 0 ? (
-        <EmptyState icon="radio_button_checked" title={`${est!.nombre} no tiene propiedades de hueco`}
+        <Vacio title={`${est!.nombre} no tiene propiedades de hueco`}
           text="No hay valores que dar. Puedes continuar con el paso siguiente"
           action={<Link className="lm-btn lm-btn--outlined" href={`/configuracion-prueba/propiedades-hueco/estructura/${est!.id}`}>Definirlas en Propiedades de hueco</Link>} />
       ) : (

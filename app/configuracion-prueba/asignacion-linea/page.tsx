@@ -15,6 +15,7 @@ import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, IconButton, Load
 import { unidadesDe } from "@/lib/activos";
 import { useStore } from "@/lib/store";
 import { LINEAS, fechaHora, nombreLinea, soloFecha, soloHora, useAsignacionLinea, type Asignacion } from "@/components/configuracion-prueba/lineas";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 const POR_PAGINA = [10, 25, 50];
 type Fila = { clave: string; serie: string; flotaId: string; flota: string; configId: string; hist: Asignacion[] };
@@ -87,10 +88,10 @@ export default function LineasPage() {
         </div>
 
         {!store.listo ? <Loading text="Cargando unidades" /> : filas.length === 0 ? (
-          <EmptyState icon="train" title="Todavía no hay unidades" text="Las unidades aparecen cuando una configuración tiene cargada la plantilla del Tren" />
+          <Vacio title="Todavía no hay unidades" text="Las unidades aparecen cuando una configuración tiene cargada la plantilla del Tren" />
         ) : lista.length === 0 ? (
           soloSinAsignar && !fFlota
-            ? <EmptyState icon="check_circle" title="No hay unidades sin asignar" text="Todas las unidades tienen una línea asignada" />
+            ? <Vacio title="No hay unidades sin asignar" text="Todas las unidades tienen una línea asignada" />
             : <EmptyState icon="search_off" title="No hay resultados" text="Ninguna unidad coincide con los filtros"
                 action={<Button variant="outlined" onClick={quitarFiltros}>Restablecer filtros</Button>} />
         ) : (

@@ -12,6 +12,7 @@ import { ListaPropsHueco } from "@/components/configuracion-prueba/propiedades";
 import { valoresRellenos } from "@/components/configuracion-prueba/props-hueco";
 import type { PropsHueco } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 export default function ValoresHuecoPage() {
   const { configId } = useParams<{ configId: string }>();
@@ -61,7 +62,7 @@ export default function ValoresHuecoPage() {
 
       <section className="lm-surface lm-surface--p24 stack gap-20">
         {!hayDef ? (
-          <EmptyState icon="radio_button_checked" title={`${est.nombre} no tiene propiedades de hueco`} text="Defínelas primero en la estructura para poder darles valor"
+          <Vacio title={`${est.nombre} no tiene propiedades de hueco`} text="Defínelas primero en la estructura para poder darles valor"
             action={<Link className="lm-btn lm-btn--outlined" href={`/configuracion-prueba/propiedades-hueco/estructura/${est.id}`}>Definir propiedades de hueco</Link>} />
         ) : (
           <>

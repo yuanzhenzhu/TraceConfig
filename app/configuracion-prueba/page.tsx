@@ -15,6 +15,7 @@ import { DialogAviso } from "@/components/configuracion-prueba/dialog-aviso";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { TareasPendientes, type Tarea } from "@/components/configuracion-prueba/tareas";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 const POR_PAGINA = 10;
 // (30-11-2026) Unidades va alineada a la derecha: 32 px de margen para que no quede pegada a la columna Configuración
@@ -129,7 +130,7 @@ export default function ListadoPage() {
             Comprueba la conexión e inténtalo de nuevo
           </Banner>
         ) : store.flotas.length === 0 || demo === "vacio" ? (
-          <EmptyState icon="train" title="Todavía no hay flotas"
+          <Vacio title="Todavía no hay flotas"
             text="Añade una flota para empezar a configurar sus estructuras y unidades" />
         ) : flotasDemo.length === 0 ? (
           <EmptyState icon="search_off" title="No hay resultados" text="Ninguna flota coincide con los filtros seleccionados"

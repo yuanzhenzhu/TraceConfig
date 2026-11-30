@@ -6,13 +6,14 @@
 
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, Icon, IconButton, InfoTooltip, Loading, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, Field, Icon, IconButton, InfoTooltip, Loading, Tag, useSnackbar } from "@/components/ds";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { MenuSubmenu } from "@/components/configuracion-prueba/menu-submenu";
 import type { Configuracion, Estructura } from "@/lib/model";
 import { DialogAviso } from "@/components/configuracion-prueba/dialog-aviso";
 import { useStore } from "@/lib/store";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 export default function EstructurasPage() {
   const store = useStore();
@@ -87,7 +88,7 @@ export default function EstructurasPage() {
             Comprueba la conexión e inténtalo de nuevo
           </Banner>
         ) : estructuras.length === 0 ? (
-          <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas" />
+          <Vacio title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas" />
         ) : (
           // (30-11-2026) Según el Figma Main Trace 1123:49269: desplegar (48 px) | Estructura | Flota | Unidades (tres columnas iguales) | acciones (48 px).
           // Con varias flotas, «Varios» y se despliegan debajo (una por fila, sin enlace al asistente). Ancho fijo para que no se mueva al desplegar.

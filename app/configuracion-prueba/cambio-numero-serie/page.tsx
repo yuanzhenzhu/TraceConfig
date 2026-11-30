@@ -14,6 +14,7 @@ import { CATEGORIAS } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { useCambiosSerie } from "@/components/configuracion-prueba/series";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 const POR_PAGINA = 25;
 
@@ -75,7 +76,7 @@ export default function CambioNumeroSeriePage() {
         </form>
 
         {!store.listo ? <Loading text="Cargando activos" /> : activos.length === 0 ? (
-          <EmptyState icon="search_off" title="Todavía no hay activos" text="Los activos aparecen al dar de alta las configuraciones o al guardarlos en un almacén" />
+          <Vacio title="Todavía no hay activos" text="Los activos aparecen al dar de alta las configuraciones o al guardarlos en un almacén" />
         ) : lista.length === 0 ? (
           <EmptyState icon="search_off" title="No hay resultados" text="Ningún activo coincide con los filtros"
             action={<Button variant="outlined" onClick={restablecer}>Restablecer filtros</Button>} />

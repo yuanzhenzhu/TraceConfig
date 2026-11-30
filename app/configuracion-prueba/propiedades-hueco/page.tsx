@@ -8,10 +8,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Breadcrumb, EmptyState, Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
+import { Breadcrumb, Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
 import { configsCon, huecosConPropiedades, valoresRellenos } from "@/components/configuracion-prueba/props-hueco";
 import { contarHuecos } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 type Pestana = "valores" | "definicion";
 
@@ -68,7 +69,7 @@ export default function PropiedadesHuecoPage() {
             </Field>
           </div>
           {configs.length === 0 ? (
-            <EmptyState icon="search_off" title="No hay configuraciones" text={fFlota || fEst ? "Ninguna flota con estructura coincide con los filtros" : "Asigna una estructura a una flota para dar valores a sus propiedades de hueco"} />
+            <Vacio title="No hay configuraciones" text={fFlota || fEst ? "Ninguna flota con estructura coincide con los filtros" : "Asigna una estructura a una flota para dar valores a sus propiedades de hueco"} />
           ) : (
             <table className="lm-table">
               <thead><tr><th>Flota</th><th>Estructura</th><th className="num">Huecos con propiedades</th><th>Valores</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
@@ -102,7 +103,7 @@ export default function PropiedadesHuecoPage() {
       ) : (
         <section className="lm-surface lm-surface--p16">
           {store.estructuras.length === 0 ? (
-            <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea una estructura en Estructuras para definir sus propiedades de hueco" />
+            <Vacio title="Todavía no hay estructuras" text="Crea una estructura en Estructuras para definir sus propiedades de hueco" />
           ) : (
             <table className="lm-table">
               <thead><tr><th>Estructura</th><th className="num">Huecos con propiedades</th><th>Flotas que la usan</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>

@@ -8,10 +8,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Breadcrumb, Button, EmptyState, Field, IconButton, Loading, useSnackbar } from "@/components/ds";
+import { Breadcrumb, Button, Field, IconButton, Loading, useSnackbar } from "@/components/ds";
 import { useStore } from "@/lib/store";
 import { porCategoria, porUnidad, porcentaje, recibirTodos, huecosPendientes, useRecepcion, type FilaCategoria } from "@/components/configuracion-prueba/recepcion";
 import { DialogSubirRecepcion, Rellenado, descargarPlantillaRecepcion } from "@/components/configuracion-prueba/recepcion-plantilla";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 type Vista = "unidad" | "categoria";
 const CLAVE_VISTA = "lm-prueba-recepcion-vista";
@@ -75,7 +76,7 @@ export default function RecepcionUnidadPage() {
         </div>
 
         {!store.listo ? <Loading text="Cargando unidades" /> : huecos.length === 0 ? (
-          <EmptyState icon="check_circle" title="No hay huecos vacíos" text="Todas las unidades en uso tienen sus huecos con datos" />
+          <Vacio title="No hay huecos vacíos" text="Todas las unidades en uso tienen sus huecos con datos" />
         ) : vista === "unidad" ? (
           <table className="lm-table">
             <thead><tr><th>Flota</th><th>Unidad</th><th>Estructura</th><th>Rellenado</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>

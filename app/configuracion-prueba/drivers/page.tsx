@@ -13,6 +13,7 @@ import { DialogMedia, mismoCalculo, nombreDriver, nombreForma, type FilaMedia } 
 import { DRIVERS, LINEAS, PERIODO_MEDIA, claveMedia, driversEfectivos, type DriverId, type FormaMedia, type NivelMedia } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 export default function DriversPage() {
   const store = useStore();
@@ -62,7 +63,7 @@ export default function DriversPage() {
         </div>
 
         {!store.listo ? <Loading text="Cargando drivers" /> : store.configs.filter((c) => c.guardada && c.estructuraId).length === 0 ? (
-          <EmptyState icon="timelapse" title="Todavía no hay configuraciones con estructura"
+          <Vacio title="Todavía no hay configuraciones con estructura"
             text="Los drivers se marcan en cada configuración, después de elegir su estructura" />
         ) : lista.length === 0 ? (
           <EmptyState icon="search_off" title="No hay resultados" text="Ninguna configuración coincide con los filtros"
@@ -156,7 +157,7 @@ function PestanaMedia() {
       </div>
 
       {filas.length === 0 ? (
-        <EmptyState icon="functions" title="Todavía no hay cálculos de media" text="Añade uno para una flota o una línea" />
+        <Vacio title="Todavía no hay cálculos de media" text="Añade uno para una flota o una línea" />
       ) : lista.length === 0 ? (
         <EmptyState icon="search_off" title="No hay resultados" text={`No hay cálculos ${filtro === "flota" ? "por flota" : "por línea"}`}
           action={<Button variant="outlined" onClick={() => setFiltro("todos")}>Ver todos</Button>} />

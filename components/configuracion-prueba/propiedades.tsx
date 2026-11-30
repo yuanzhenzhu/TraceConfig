@@ -11,6 +11,7 @@ import { useMemo, useState } from "react";
 import { Button, ButtonToggle, EmptyState, Field, SearchInput, Tag } from "../ds";
 import { ArbolFilas } from "./arbol";
 import { PROPS_CATEGORIA, PROPS_HUECO, categoriasDe, recorrer, rutaDe, type Nodo, type PropiedadesConfig, type PropsHueco } from "@/lib/model";
+import { Vacio } from "./vacio";
 
 export function resumenPropiedades(raiz: Nodo, p: PropiedadesConfig) {
   const cats = new Set(categoriasDe(raiz).map((x) => x.categoria));
@@ -75,7 +76,7 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
           <div style={{ width: 240 }}><SearchInput label="Buscar propiedad" placeholder="Buscar propiedad" value={buscaProp} onChange={setBuscaProp} /></div>
         </div>
         {vistaProps === "asignadas" && asignadas.length === 0 ? (
-          <EmptyState icon="list" title={`${sel} no tiene propiedades`} text="Las propiedades se registran para cada activo de esta categoría"
+          <Vacio title={`${sel} no tiene propiedades`} text="Las propiedades se registran para cada activo de esta categoría"
             action={!soloLectura ? <Button variant="outlined" icon="add" onClick={() => setVistaProps("todas")}>Asignar propiedades</Button> : undefined} />
         ) : (
         <table className="lm-table">

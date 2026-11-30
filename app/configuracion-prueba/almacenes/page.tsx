@@ -4,10 +4,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  Banner, Breadcrumb, Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, Tag, useSnackbar,
+  Banner, Breadcrumb, Button, Dialog, Field, IconButton, Loading, Menu, Tag, useSnackbar,
 } from "@/components/ds";
 import { USOS_ALMACEN, nuevoId, type Almacen, type UsoAlmacen } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 type Demo = "normal" | "vacio" | "error" | "cargando";
 const POR_PAGINA = [10, 25, 50];
@@ -53,7 +54,7 @@ export default function AlmacenesPage() {
             Comprueba la conexión e inténtalo de nuevo
           </Banner>
         ) : lista.length === 0 ? (
-          <EmptyState icon="domain" title="Todavía no hay almacenes"
+          <Vacio title="Todavía no hay almacenes"
             text="Añade los almacenes donde se guardan o se mantienen los activos" />
         ) : (
           <>
