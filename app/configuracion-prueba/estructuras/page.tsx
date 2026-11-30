@@ -6,7 +6,9 @@
 
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, IconButton, InfoTooltip, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, Icon, IconButton, InfoTooltip, Loading, Tag, useSnackbar } from "@/components/ds";
+import { MenuSubmenu } from "@/components/configuracion-prueba/menu-submenu";
+import type { Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
 
@@ -17,7 +19,8 @@ export default function EstructurasPage() {
   // (30-11-2026) Estados de prototipo como en Configuración de flotas: con datos, cargando, vacío y error
   const [demo, setDemo] = useDemo();
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
-  const [aEliminar, setAEliminar] = useState<string | null>(null);
+  // (30-11-2026) Modificar › Nombre y descripción, en un dialog
+  const [editando, setEditando] = useState<Estructura | null>(null);
   const [verSinEstructura, setVerSinEstructura] = useState(false);
   const sinEstructura = store.flotas.filter((f) => !store.configs.some((c) => c.flotaId === f.id && c.guardada));
 
@@ -82,21 +85,21 @@ export default function EstructurasPage() {
         ) : estructuras.length === 0 ? (
           <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas" />
         ) : (
-          // (30-11-2026) Columnas Estructura, Flota y Unidades; con varias flotas, se despliegan debajo (una por fila, sin enlace al asistente).
-          // Ancho fijo para que la tabla no se mueva al desplegar.
+          // (30-11-2026) Según el Figma Main Trace 1123:49269: desplegar (48 px) | Estructura | Flota | Unidades (tres columnas iguales) | acciones (48 px).
+          // Con varias flotas, «Varios» y se despliegan debajo (una por fila, sin enlace al asistente). Ancho fijo para que no se mueva al desplegar.
           <table className="lm-table" style={{ tableLayout: "fixed" }}>
             <colgroup>
               <col style={{ width: "var(--lm-space-55)" }} />
-              <col style={{ width: "34%" }} />
-              <col style={{ width: "34%" }} />
-              <col style={{ width: "16%" }} />
               <col />
+              <col />
+              <col />
+              <col style={{ width: "var(--lm-space-55)" }} />
             </colgroup>
             <thead>
               <tr>
                 <th><span className="sr-only">Desplegar</span></th>
                 <th>Estructura</th>
-                <th>Flota</th><th className="num" style={{ paddingRight: "var(--lm-space-40)" }}>Unidades</th>
+                <th>Flota</th><th>Unidades</th>
                 <th className="actions"><span className="sr-only">Acciones</span></th>
               </tr>
             </thead>
@@ -123,14 +126,18 @@ export default function EstructurasPage() {
                           <InfoTooltip text={e.descripcion || "Sin descripción"} label={`Descripción de ${e.nombre}`} />
                         </span>
                       </td>
-                      <td className={flotas.length === 1 ? undefined : "muted"}>{flotas.length === 0 ? "—" : flotas.length === 1 ? flotas[0].nombre : `${flotas.length} flotas`}</td>
-                      <td className="num" style={{ paddingRight: "var(--lm-space-40)" }}>{unidades || "—"}</td>
+                      <td className={flotas.length === 0 ? "muted" : undefined}>{flotas.length === 0 ? "—" : flotas.length === 1 ? flotas[0].nombre : "Varios"}</td>
+                      <td className={unidades ? undefined : "muted"}>{unidades || "—"}</td>
                       <td className="actions">
                         <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
-                          <Menu label={`Acciones de ${e.nombre}`} items={[
-                            { label: "Modificar", icon: "edit", onSelect: () => router.push(`/configuracion-prueba/estructuras/${e.id}`) },
-                            "divider",
-                            { label: "Eliminar", icon: "delete", danger: true, disabled: usos.length > 0, onSelect: () => setAEliminar(e.id) },
+                          {/* (30-11-2026) Menú del Figma: Consultar y Modificar › Nombre y descripción / Estructura.
+                              La estructura solo se puede modificar si todas las configuraciones que la usan tienen sus plantillas (ninguna en 2/3). */}
+                          <MenuSubmenu label={`Acciones de ${e.nombre}`} items={[
+                            { label: "Consultar", icon: "search", onSelect: () => router.push(`/configuracion-prueba/estructuras/${e.id}?consultar=1`) },
+                            { label: "Modificar", icon: "edit", sub: [
+                              { label: "Nombre y descripción", onSelect: () => setEditando(e) },
+                              { label: "Estructura", disabled: usos.some((c) => c.estado !== "activa"), onSelect: () => router.push(`/configuracion-prueba/estructuras/${e.id}`) },
+                            ] },
                           ]} />
                         </span>
                       </td>
@@ -140,7 +147,7 @@ export default function EstructurasPage() {
                         <td />
                         <td />
                         <td>{f.nombre}</td>
-                        <td className="num" style={{ paddingRight: "var(--lm-space-40)" }}>{f.unidades || "—"}</td>
+                        <td>{f.unidades || "—"}</td>
                         <td />
                       </tr>
                     ))}
@@ -154,14 +161,33 @@ export default function EstructurasPage() {
 
       <PieDemo demo={demo} setDemo={setDemo} onReset={() => { store.restablecer(); snack("Datos de ejemplo restablecidos"); }} />
 
-      {aEliminar && (
-        <Dialog title="¿Eliminar la estructura?" onClose={() => setAEliminar(null)}
-          message="No la usa ninguna configuración. Esta acción no se puede deshacer."
-          footer={<>
-            <Button variant="outlined" onClick={() => setAEliminar(null)}>Cancelar</Button>
-            <Button variant="danger" onClick={() => { store.eliminarEstructura(aEliminar); snack("Estructura eliminada"); setAEliminar(null); }}>Eliminar</Button>
-          </>} />
+      {editando && (
+        <DialogNombre est={editando} otras={store.estructuras.filter((x) => x.id !== editando.id).map((x) => x.nombre)}
+          onClose={() => setEditando(null)}
+          onGuardar={(nombre, descripcion) => { store.guardarEstructura({ ...editando, nombre, descripcion }); snack(`Estructura "${nombre}" guardada`); setEditando(null); }} />
       )}
     </main>
+  );
+}
+
+function DialogNombre({ est, otras, onClose, onGuardar }: { est: Estructura; otras: string[]; onClose: () => void; onGuardar: (nombre: string, descripcion: string) => void }) {
+  const [nombre, setNombre] = useState(est.nombre);
+  const [descripcion, setDescripcion] = useState(est.descripcion);
+  const [intentado, setIntentado] = useState(false);
+  const repetido = otras.some((n) => n.trim().toLowerCase() === nombre.trim().toLowerCase());
+  const err = !nombre.trim() ? "Indica el nombre de la estructura" : repetido ? "Ya existe una estructura con este nombre" : "";
+  return (
+    <Dialog title="Modificar nombre y descripción" onClose={onClose}
+      footer={<>
+        <Button variant="outlined" onClick={onClose}>Cancelar</Button>
+        <Button onClick={() => { setIntentado(true); if (!err) onGuardar(nombre.trim(), descripcion.trim()); }}>Guardar</Button>
+      </>}>
+      <Field label="Nombre" required htmlFor="en-nombre" error={intentado ? err : ""}>
+        <input id="en-nombre" className="lm-input" value={nombre} aria-invalid={intentado && !!err} onChange={(e) => setNombre(e.target.value)} />
+      </Field>
+      <Field label="Descripción" htmlFor="en-desc">
+        <input id="en-desc" className="lm-input" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
+      </Field>
+    </Dialog>
   );
 }

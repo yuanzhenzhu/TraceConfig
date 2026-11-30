@@ -2,12 +2,13 @@
 
 // HU-40 y HU-41: crear una estructura o modificarla viendo su impacto en las configuraciones que la usan.
 // Cada estructura tiene sus propiedades de hueco (pestaña Propiedades de hueco).
+// (Prueba, 30-11-2026) Con ?consultar=1 (menú Consultar de Estructuras) se ve en solo lectura.
 // (Prueba) Con ?config=<id> se viene del asistente: al guardar, la estructura se asigna a esa configuración y se vuelve al paso 1.
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, Icon, Loading, Tag, useSnackbar } from "@/components/ds";
-import { EditorEstructura } from "@/components/configuracion-prueba/arbol";
+import { ArbolVista, EditorEstructura } from "@/components/configuracion-prueba/arbol";
 import { clonar, contarHuecos, diferencia, nodo, nuevoId, type Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
@@ -26,11 +27,13 @@ export default function EditarEstructuraPage() {
   const [intentado, setIntentado] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [cfgId, setCfgId] = useState<string | null>(null);
+  const [consultar, setConsultar] = useState(false);
   // (Prueba) ?asignar=<flotaId>: se viene de Asignar estructura; al crearla se vuelve allí con ella elegida.
   const [asignar, setAsignar] = useState<{ flotaId: string; demo: boolean } | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setCfgId(q.get("config"));
+    setConsultar(q.get("consultar") === "1");
     const a = q.get("asignar");
     if (a) setAsignar({ flotaId: a, demo: q.get("demo") === "sin-estructuras" });
   }, []);
@@ -78,6 +81,34 @@ export default function EditarEstructuraPage() {
     if (flotaAsignar && esNueva) { router.push(`${volverAsignar}${volverAsignar.includes("?") ? "&" : "?"}estructura=${borrador.id}`); return; }
     router.push(volverA);
   };
+
+  // Solo lectura: nombre, descripción, uso y árbol, con Volver
+  if (consultar && original) {
+    return (
+      <main className="lm-page">
+        <div className="lm-header">
+          <div className="lm-header__titles">
+            <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Estructuras", href: "/configuracion-prueba/estructuras" }, { label: original.nombre }]} />
+            <span className="row gap-15">
+              <h1 className="lm-headline-small" style={{ margin: 0 }}>{original.nombre}</h1>
+              {enUso ? <Tag tone="primary">En uso</Tag> : <Tag tone="neutral">Sin usar</Tag>}
+            </span>
+            {original.descripcion && <span className="muted">{original.descripcion}</span>}
+          </div>
+          <div className="lm-header__actions">
+            <Button variant="outlined" icon="arrow_back_ios_new" onClick={() => router.push("/configuracion-prueba/estructuras")}>Volver</Button>
+          </div>
+        </div>
+        <section className="lm-surface lm-surface--p24 stack gap-20">
+          <span className="muted">
+            {contarHuecos(original.raiz)} huecos por unidad
+            {enUso && ` · La usan ${usos.length} ${usos.length === 1 ? "configuración" : "configuraciones"} (${unidades} unidades): ${usos.map((c) => etiquetaCfg(store, c)).join(", ")}`}
+          </span>
+          <ArbolVista raiz={original.raiz} />
+        </section>
+      </main>
+    );
+  }
 
   const partirDe = (o: "cero" | "copia", baseId: string) => {
     const b = store.estructura(baseId);

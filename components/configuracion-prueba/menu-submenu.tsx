@@ -40,7 +40,7 @@ export function MenuSubmenu({ items, label }: { items: ItemSub[]; label: string 
                   <button role="menuitem" aria-haspopup="menu" aria-expanded={abierto}
                     onClick={() => setSub(abierto ? null : it.label)}
                     onKeyDown={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); setSub(it.label); } }}>
-                    <Icon name={it.icon} /><span className="grow">{it.label}</span><Icon name="arrow_right" />
+                    <Icon name={it.icon} /><span className="grow">{it.label}</span><Icon name="chevron_right" />
                   </button>
                   {abierto && (
                     <div className="lm-menu" role="menu" aria-label={it.label} style={{ right: "100%", top: 0 }}>
