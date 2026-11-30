@@ -64,8 +64,8 @@ export function ArbolVista({ raiz }: { raiz: Nodo }) {
 
 /* ---------- Editor ---------- */
 export function EditorEstructura({
-  raiz, onChange, soloExtremos, onUsarExistente,
-}: { raiz: Nodo; onChange: (r: Nodo) => void; soloExtremos?: boolean; onUsarExistente?: () => void }) {
+  raiz, onChange, soloExtremos, onUsarExistente, sinAviso,
+}: { raiz: Nodo; onChange: (r: Nodo) => void; soloExtremos?: boolean; onUsarExistente?: () => void; sinAviso?: boolean }) {
   const snack = useSnackbar();
   const [sel, setSel] = useState<string>(raiz.id);
   const [busca, setBusca] = useState("");
@@ -114,7 +114,8 @@ export function EditorEstructura({
 
   return (
     <div className="stack gap-15">
-      {soloExtremos ? (
+      {/* (Prueba, 30-11-2026) Con sinAviso (Modificar estructura) no se pinta el aviso: la página muestra un solo panel de info */}
+      {sinAviso ? null : soloExtremos ? (
         <Banner type="attention" title="Solo se puede modificar por los extremos">
           La estructura ya está en uso. Puedes añadir elementos nuevos y eliminar extremos, pero no mover ni eliminar niveles intermedios.
         </Banner>

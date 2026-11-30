@@ -56,6 +56,7 @@ export default function EditarEstructuraPage() {
   const usos = esNueva ? [] : store.usosDe(id);
   const enUso = usos.length > 0;
   const unidades = usos.reduce((s, c) => s + (c.unidades ?? 0), 0);
+  const flotasUso = [...new Set(usos.map((c) => store.flotas.find((f) => f.id === c.flotaId)?.nombre).filter((n): n is string => !!n))];
   const dif = original ? diferencia(original.raiz, borrador.raiz) : { anadidos: [], eliminados: [] };
   const hayCambiosArbol = dif.anadidos.length + dif.eliminados.length > 0;
   const hayCambiosHuecos = !!original && JSON.stringify(original.propsHueco ?? {}) !== JSON.stringify(borrador.propsHueco ?? {});
@@ -158,9 +159,14 @@ export default function EditarEstructuraPage() {
               : "Al guardar o cancelar, volverás al asistente."}
           </Banner>
         )}
-        {enUso && (
-          <Banner type="attention" title={`Esta estructura la usan ${usos.length} configuraciones (${unidades} unidades)`}>
-            Los cambios se aplicarán a todas: {usos.map((c) => etiquetaCfg(store, c)).join(", ")}. Solo se puede modificar por los extremos.
+        {/* (30-11-2026) Modificar estructura, según el Figma Main Trace 1268:81033: un solo panel de info con las flotas que la usan
+            (banner small: título y flotas en una sola línea) */}
+        {!esNueva && enUso && (
+          <Banner type="info">
+            <span className="row gap-10" style={{ flexWrap: "wrap" }}>
+              <span className="lm-banner__title">Estructura asignada a {flotasUso.length} {flotasUso.length === 1 ? "flota" : "flotas"}</span>
+              <span>{enumerar(flotasUso)}</span>
+            </span>
           </Banner>
         )}
 
@@ -180,7 +186,7 @@ export default function EditarEstructuraPage() {
           {/* (Prueba) Las propiedades de hueco se definen en su propio apartado (Configuración › Propiedades de hueco) */}
           {errVacia && <Banner type="error">La estructura está vacía: añade al menos un elemento</Banner>}
           <EditorEstructura soloExtremos={enUso} raiz={borrador.raiz} onChange={(raiz) => setBorrador({ ...borrador, raiz })}
-            onUsarExistente={esNueva ? () => setElegirBase(true) : undefined} />
+            onUsarExistente={esNueva ? () => setElegirBase(true) : undefined} sinAviso={!esNueva} />
         </section>
       </div>
 
@@ -226,3 +232,6 @@ export default function EditarEstructuraPage() {
     </main>
   );
 }
+
+/** «A», «A y B», «A, B y C» */
+const enumerar = (l: string[]) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} y ${l[l.length - 1]}`);
