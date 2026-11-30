@@ -177,6 +177,8 @@ export default function ListadoPage() {
                           <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
                             {todas.length === 0 && <Button variant="outlined" icon="settings" small onClick={() => nuevaConfig(f.id)}>Configurar</Button>}
                             <Menu label={`Acciones de ${f.nombre}`} items={[
+                              // (30-11-2026) Si la fila tiene el botón Configurar, el menú también lo ofrece
+                              ...(todas.length === 0 ? [{ label: "Configurar", icon: "settings", onSelect: () => nuevaConfig(f.id) }] : []),
                               { label: "Añadir configuración", icon: "add", onSelect: () => nuevaConfig(f.id) },
                               { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
                             ]} />
@@ -216,7 +218,10 @@ export default function ListadoPage() {
                                       { label: "Consultar", icon: "visibility", onSelect: () => router.push(`/configuracion-prueba/${c.id}?paso=1`) },
                                       { label: "Añadir unidad", icon: "add", onSelect: () => router.push(`/configuracion-prueba/${c.id}?paso=1&modo=anadir`) },
                                     ]
-                                    : [{ label: "Eliminar", icon: "delete", danger: true, onSelect: () => setADescartar(c) }]),
+                                    : [
+                                      { label: "Configurar", icon: "settings", onSelect: () => router.push(`/configuracion-prueba/${c.id}`) },
+                                      { label: "Eliminar", icon: "delete", danger: true, onSelect: () => setADescartar(c) },
+                                    ]),
                                 ]} />
                               </span>
                             </td>
