@@ -6,7 +6,7 @@
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
-  Banner, Breadcrumb, Button, Dialog, EmptyState, Field, IconButton, InfoTooltip, Loading, Menu, Tag, useSnackbar,
+  Banner, Button, Dialog, EmptyState, Field, IconButton, InfoTooltip, Loading, Menu, Tag, useSnackbar,
 } from "@/components/ds";
 import { type Configuracion, type Flota } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -81,7 +81,6 @@ export default function ListadoPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Configuración de flotas</h1>
         </div>
         <div className="lm-header__actions">
