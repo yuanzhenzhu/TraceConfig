@@ -175,7 +175,7 @@ export default function ListadoPage() {
                         </td>
                         <td className="actions">
                           <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
-                            {todas.length === 0 && <Button variant="tonal" small onClick={() => nuevaConfig(f.id)}>Configurar</Button>}
+                            {todas.length === 0 && <Button variant="outlined" icon="settings" small onClick={() => nuevaConfig(f.id)}>Configurar</Button>}
                             <Menu label={`Acciones de ${f.nombre}`} items={[
                               { label: "Añadir configuración", icon: "add", onSelect: () => nuevaConfig(f.id) },
                               { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
@@ -208,7 +208,7 @@ export default function ListadoPage() {
                             <td className="actions">
                               <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
                                 {c.estado === "en-configuracion" && (
-                                  <Button variant="tonal" small onClick={() => router.push(`/configuracion-prueba/${c.id}`)}>Configurar</Button>
+                                  <Button variant="outlined" icon="settings" small onClick={() => router.push(`/configuracion-prueba/${c.id}`)}>Configurar</Button>
                                 )}
                                 <Menu label={`Acciones de ${etiquetaCfg(store, c)}`} items={[
                                   ...(c.estado === "activa"
