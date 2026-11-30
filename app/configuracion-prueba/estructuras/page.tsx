@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, IconButton, InfoTooltip, Loading, Menu, SearchInput, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, IconButton, InfoTooltip, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
 import { useStore } from "@/lib/store";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
@@ -16,7 +16,6 @@ export default function EstructurasPage() {
   const store = useStore();
   const router = useRouter();
   const snack = useSnackbar();
-  const [busca, setBusca] = useState("");
   // (30-11-2026) Estados de prototipo como en Configuración de flotas: con datos, cargando, vacío y error
   const [demo, setDemo] = useDemo();
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
@@ -25,7 +24,8 @@ export default function EstructurasPage() {
   const sinEstructura = store.flotas.filter((f) => !store.configs.some((c) => c.flotaId === f.id && c.guardada));
 
   const estructuras = demo === "vacio" ? [] : store.estructuras;
-  const lista = estructuras.filter((e) => e.nombre.toLowerCase().includes(busca.toLowerCase()));
+  // (30-11-2026) Sin buscador: se listan todas las estructuras
+  const lista = estructuras;
 
   return (
     <main className="lm-page">
@@ -76,7 +76,6 @@ export default function EstructurasPage() {
       )}
 
       <section className="lm-surface lm-surface--p16">
-        <div className="lm-filters"><div style={{ width: 320 }}><SearchInput label="Buscar estructura" placeholder="Buscar estructura" value={busca} onChange={setBusca} /></div></div>
         {!store.listo || demo === "cargando" ? <Loading text="Cargando estructuras" /> : demo === "error" ? (
           <Banner type="error" title="No se han podido cargar las estructuras"
             actions={<Button variant="outlined" small icon="sync" onClick={() => setDemo("normal")}>Reintentar</Button>}>
@@ -85,8 +84,6 @@ export default function EstructurasPage() {
         ) : estructuras.length === 0 ? (
           <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas"
             action={<Button variant="outlined" icon="add" onClick={() => router.push("/configuracion-prueba/estructuras/nueva")}>Nueva estructura</Button>} />
-        ) : lista.length === 0 ? (
-          <EmptyState icon="search_off" title="No hay resultados" text={`Ninguna estructura coincide con "${busca}"`} />
         ) : (
           <table className="lm-table">
             <thead>
