@@ -15,6 +15,8 @@ import { TareasPendientes, type Tarea } from "@/components/configuracion-prueba/
 
 type Demo = "normal" | "vacio" | "error" | "cargando";
 const POR_PAGINA = 10;
+// (30-11-2026) Unidades va alineada a la derecha: 32 px de margen para que no quede pegada a la columna Configuración
+const SEP_UNIDADES = { paddingRight: "var(--lm-space-40)" };
 
 export default function ListadoPage() {
   const store = useStore();
@@ -134,7 +136,7 @@ export default function ListadoPage() {
                   <th style={{ width: 48 }}><span className="sr-only">Desplegar</span></th>
                   <th>Flota</th>
                   <th>Estructura</th>
-                  <th className="num">Unidades</th>
+                  <th className="num" style={SEP_UNIDADES}>Unidades</th>
                   <th>Configuración</th>
                   <th className="actions"><span className="sr-only">Acciones</span></th>
                 </tr>
@@ -163,7 +165,7 @@ export default function ListadoPage() {
                           </span>
                         </td>
                         <td className="muted">{todas.length === 0 ? "—" : todas.length === 1 ? store.estructura(todas[0].estructuraId)?.nombre : `${todas.length} estructuras`}</td>
-                        <td className="num">{total || "—"}</td>
+                        <td className="num" style={SEP_UNIDADES}>{total || "—"}</td>
                         <td>
                           <span className="row gap-5 wrap">
                             {todas.length === 0 && <span className="row gap-5"><Tag tone="attention">1/3</Tag><TareasPendientes titulo="Progreso (1/3)" label={`Progreso de ${f.nombre}`} tareas={tareas(1)} accion={{ label: "Configurar", onClick: () => nuevaConfig(f.id) }} /></span>}
@@ -202,7 +204,7 @@ export default function ListadoPage() {
                                 </span>
                               ) : <span className="muted">Sin elegir</span>}
                             </td>
-                            <td className="num">{c.unidades ?? "—"}</td>
+                            <td className="num" style={SEP_UNIDADES}>{c.unidades ?? "—"}</td>
                             <td>
                               <span className="row gap-10">
                                 {c.estado === "activa"
