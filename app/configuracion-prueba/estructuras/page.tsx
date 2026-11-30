@@ -4,13 +4,11 @@
 // (Prueba, 18-11-2026) Arriba, panel plegable «Flotas sin estructura (N)» si hay flotas creadas sin estructura
 // (Figma Main-Trace 1142:56049 plegado, 1129:13262 desplegado), con la acción Asignar estructura en cada una.
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, IconButton, InfoTooltip, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
 import { useStore } from "@/lib/store";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
-import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 
 export default function EstructurasPage() {
   const store = useStore();
@@ -85,12 +83,21 @@ export default function EstructurasPage() {
           <EmptyState icon="table_rows" title="Todavía no hay estructuras" text="Crea la primera estructura para poder configurar flotas"
             action={<Button variant="outlined" icon="add" onClick={() => router.push("/configuracion-prueba/estructuras/nueva")}>Nueva estructura</Button>} />
         ) : (
-          <table className="lm-table">
+          // (30-11-2026) Columnas Estructura, Flota y Unidades; con varias flotas, se despliegan debajo (una por fila, sin enlace al asistente).
+          // Ancho fijo para que la tabla no se mueva al desplegar.
+          <table className="lm-table" style={{ tableLayout: "fixed" }}>
+            <colgroup>
+              <col style={{ width: "var(--lm-space-55)" }} />
+              <col style={{ width: "34%" }} />
+              <col style={{ width: "34%" }} />
+              <col style={{ width: "16%" }} />
+              <col />
+            </colgroup>
             <thead>
               <tr>
-                <th style={{ width: 48 }}><span className="sr-only">Desplegar</span></th>
+                <th><span className="sr-only">Desplegar</span></th>
                 <th>Estructura</th>
-                <th className="num">Configuraciones</th><th className="num">Unidades</th>
+                <th>Flota</th><th className="num" style={{ paddingRight: "var(--lm-space-40)" }}>Unidades</th>
                 <th className="actions"><span className="sr-only">Acciones</span></th>
               </tr>
             </thead>
@@ -98,12 +105,17 @@ export default function EstructurasPage() {
               {lista.map((e) => {
                 const usos = store.usosDe(e.id);
                 const unidades = usos.reduce((s, c) => s + (c.unidades ?? 0), 0);
-                const abierta = !!abiertas[e.id] && usos.length > 0;
+                // Flotas que usan la estructura, con sus unidades
+                const flotas = [...new Set(usos.map((c) => c.flotaId))].map((id) => ({
+                  id, nombre: store.flotas.find((x) => x.id === id)?.nombre ?? "—",
+                  unidades: usos.filter((c) => c.flotaId === id).reduce((s, c) => s + (c.unidades ?? 0), 0),
+                }));
+                const abierta = !!abiertas[e.id] && flotas.length > 1;
                 return (
                   <Fragment key={e.id}>
                     <tr>
-                      <td>{usos.length > 0 && (
-                        <IconButton compact icon={abierta ? "expand_less" : "expand_more"} label={`${abierta ? "Plegar" : "Ver"} configuraciones que usan ${e.nombre}`}
+                      <td>{flotas.length > 1 && (
+                        <IconButton compact icon={abierta ? "expand_less" : "expand_more"} label={`${abierta ? "Plegar" : "Ver"} flotas que usan ${e.nombre}`}
                           aria-expanded={abierta} onClick={() => setAbiertas((a) => ({ ...a, [e.id]: !abierta }))} />
                       )}</td>
                       <td>
@@ -112,8 +124,8 @@ export default function EstructurasPage() {
                           <InfoTooltip text={e.descripcion || "Sin descripción"} label={`Descripción de ${e.nombre}`} />
                         </span>
                       </td>
-                      <td className="num">{usos.length}</td>
-                      <td className="num">{unidades || "—"}</td>
+                      <td className={flotas.length === 1 ? undefined : "muted"}>{flotas.length === 0 ? "—" : flotas.length === 1 ? flotas[0].nombre : `${flotas.length} flotas`}</td>
+                      <td className="num" style={{ paddingRight: "var(--lm-space-40)" }}>{unidades || "—"}</td>
                       <td className="actions">
                         <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
                           <Menu label={`Acciones de ${e.nombre}`} items={[
@@ -124,19 +136,15 @@ export default function EstructurasPage() {
                         </span>
                       </td>
                     </tr>
-                    {abierta && usos.map((c) => {
-                      const f = store.flotas.find((x) => x.id === c.flotaId);
-                      return (
-                        <tr key={c.id} className="is-child">
-                          <td />
-                          <td colSpan={2} style={{ paddingLeft: "var(--lm-space-30)" }}>
-                            <Link href={`/configuracion-prueba/${c.id}`}>{etiquetaCfg(store, c)}</Link>
-                          </td>
-                          <td className="num">{c.unidades}</td>
-                          <td />
-                        </tr>
-                      );
-                    })}
+                    {abierta && flotas.map((f) => (
+                      <tr key={f.id} className="is-child">
+                        <td />
+                        <td />
+                        <td>{f.nombre}</td>
+                        <td className="num" style={{ paddingRight: "var(--lm-space-40)" }}>{f.unidades || "—"}</td>
+                        <td />
+                      </tr>
+                    ))}
                   </Fragment>
                 );
               })}
