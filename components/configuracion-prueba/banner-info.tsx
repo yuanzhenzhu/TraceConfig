@@ -7,16 +7,24 @@
 import type { ReactNode } from "react";
 import { Icon } from "../ds";
 
-export function BannerInfo({ titulo, children }: { titulo: string; children?: ReactNode }) {
+// Con dosLineas, el título va arriba y el texto debajo (banner con texto largo)
+export function BannerInfo({ titulo, children, dosLineas }: { titulo: string; children?: ReactNode; dosLineas?: boolean }) {
   return (
     <div className="lm-banner" role="status"
       style={{ background: "var(--lm-sys-secondary-container)", color: "var(--lm-sys-on-secondary-container)" }}>
       <Icon name="info" />
       <div className="lm-banner__body">
-        <span className="row gap-10" style={{ flexWrap: "wrap" }}>
-          <span className="lm-banner__title">{titulo}</span>
-          {children && <span>{children}</span>}
-        </span>
+        {dosLineas ? (
+          <>
+            <span className="lm-banner__title">{titulo}</span>
+            {children && <span>{children}</span>}
+          </>
+        ) : (
+          <span className="row gap-10" style={{ flexWrap: "wrap" }}>
+            <span className="lm-banner__title">{titulo}</span>
+            {children && <span>{children}</span>}
+          </span>
+        )}
       </div>
     </div>
   );
