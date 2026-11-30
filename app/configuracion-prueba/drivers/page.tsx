@@ -64,7 +64,7 @@ export default function DriversPage() {
         {!store.listo ? <Loading text="Cargando drivers" /> : store.configs.filter((c) => c.guardada && c.estructuraId).length === 0 ? (
           <EmptyState icon="timelapse" title="Todavía no hay configuraciones con estructura"
             text="Los drivers se marcan en cada configuración, después de elegir su estructura"
-            action={<Button variant="outlined" onClick={() => router.push("/configuracion-prueba")}>Ir a Configuración de flota</Button>} />
+            action={<Button variant="outlined" onClick={() => router.push("/configuracion-prueba")}>Ir a Configuración de flotas</Button>} />
         ) : lista.length === 0 ? (
           <EmptyState icon="search_off" title="No hay resultados" text="Ninguna configuración coincide con los filtros"
             action={<Button variant="outlined" onClick={limpiar}>Restablecer filtros</Button>} />
