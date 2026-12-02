@@ -7,6 +7,7 @@
 // Sustituye al select de estructura con la etiqueta «En uso en N configuraciones».
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
 import { configsCon, huecosConPropiedades, huecosConValor } from "@/components/configuracion-prueba/props-hueco";
@@ -18,6 +19,7 @@ type Pestana = "valores" | "definicion";
 
 export default function PropiedadesHuecoPage() {
   const store = useStore();
+  const router = useRouter();
   const [pestana, setPestana] = useState<Pestana>("definicion");
   const [fFlota, setFFlota] = useState("");
   const [fEst, setFEst] = useState("");
@@ -107,24 +109,22 @@ export default function PropiedadesHuecoPage() {
           ) : (
             <Paginada lista={store.estructuras}>{(pag) => (
 <table className="lm-table">
-              <thead><tr><th>Estructura</th><th className="num">Huecos con propiedades</th><th>Flotas que la usan</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
+              <thead><tr><th>Estructura</th><th className="num">Huecos con propiedades</th><th>Flotas que la usan</th></tr></thead>
               <tbody>
                 {pag.map((e) => {
                   const nH = huecosConPropiedades(e);
                   const flotas = [...new Set(configsCon(store.configs, e.id).map((c) => flotaDe(c.flotaId)))];
                   return (
-                    <tr key={e.id}>
+                    // (02-12-2026) Sin botón en la fila: la fila abre la definición en modo consulta (con «Editar»)
+                    <tr key={e.id} style={{ cursor: "pointer" }} onClick={() => router.push(`/configuracion-prueba/propiedades-hueco/estructura/${e.id}`)}>
                       <td>
                         <span className="row gap-5">
-                          <span className="emph">{e.nombre}</span>
+                          <Link className="emph" style={{ color: "inherit", textDecoration: "none" }} href={`/configuracion-prueba/propiedades-hueco/estructura/${e.id}`} onClick={(ev) => ev.stopPropagation()}>{e.nombre}</Link>
                           {e.descripcion && <InfoTooltip text={e.descripcion} label={`Descripción de ${e.nombre}`} />}
                         </span>
                       </td>
                       <td className="num">{nH || <span className="muted">Sin propiedades de hueco</span>}</td>
                       <td>{flotas.length ? flotas.join(", ") : <span className="muted">Ninguna</span>}</td>
-                      <td className="actions">
-                        <Link className="lm-btn lm-btn--tonal lm-btn--small" href={`/configuracion-prueba/propiedades-hueco/estructura/${e.id}`}>{nH ? "Editar definición" : "Definir propiedades de hueco"}</Link>
-                      </td>
                     </tr>
                   );
                 })}
