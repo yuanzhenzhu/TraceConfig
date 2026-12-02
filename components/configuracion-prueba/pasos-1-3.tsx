@@ -154,8 +154,8 @@ const contarConProps = (est: Estructura) => resumenPropiedades(est.raiz, { props
 function Pestanas({ n, valor, onChange }: { n: number; valor: "estructura" | "huecos"; onChange: (v: "estructura" | "huecos") => void }) {
   return (
     <div className="lm-tabs" role="tablist" style={{ marginBottom: 0 }}>
-      <button role="tab" className="lm-tab" aria-selected={valor === "estructura"} onClick={() => onChange("estructura")}><Icon name="table_rows" /> Estructura</button>
-      <button role="tab" className="lm-tab" aria-selected={valor === "huecos"} onClick={() => onChange("huecos")}><Icon name="radio_button_checked" /> Propiedades de hueco{n ? ` (${n})` : ""}</button>
+      <button role="tab" className="lm-tab" aria-selected={valor === "estructura"} onClick={() => onChange("estructura")}>Estructura</button>
+      <button role="tab" className="lm-tab" aria-selected={valor === "huecos"} onClick={() => onChange("huecos")}>Propiedades de hueco{n ? ` (${n})` : ""}</button>
     </div>
   );
 }

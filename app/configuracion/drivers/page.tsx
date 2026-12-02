@@ -8,7 +8,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
-import { Button, ButtonToggle, Dialog, EmptyState, Field, Icon, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
+import { Button, ButtonToggle, Dialog, EmptyState, Field, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
 import { cuentaDrivers } from "@/components/configuracion-prueba/drivers";
 import { DialogMedia, mismoCalculo, nombreDriver, nombreForma, type FilaMedia } from "@/components/configuracion-prueba/media";
 import { DRIVERS, LINEAS, PERIODO_MEDIA, claveMedia, driversEfectivos, type DriverId, type FormaMedia, type NivelMedia } from "@/lib/model";
@@ -40,8 +40,8 @@ export default function DriversPage() {
       </div>
 
       <div className="lm-tabs" role="tablist">
-        <button role="tab" className="lm-tab" aria-selected={pestana === "drivers"} onClick={() => setPestana("drivers")}><Icon name="timelapse" /> Configuración de drivers</button>
-        <button role="tab" className="lm-tab" aria-selected={pestana === "media"} onClick={() => setPestana("media")}><Icon name="functions" /> Cálculo de media</button>
+        <button role="tab" className="lm-tab" aria-selected={pestana === "drivers"} onClick={() => setPestana("drivers")}>Configuración de drivers</button>
+        <button role="tab" className="lm-tab" aria-selected={pestana === "media"} onClick={() => setPestana("media")}>Cálculo de media</button>
       </div>
 
       {pestana === "media" ? <PestanaMedia /> : <>

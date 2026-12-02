@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
+import { Field, InfoTooltip, Loading, Tag } from "@/components/ds";
 import { configsCon, huecosConPropiedades, huecosConValor } from "@/components/configuracion-prueba/props-hueco";
 import { useStore } from "@/lib/store";
 import { Paginada } from "@/components/configuracion-prueba/paginador";
@@ -48,8 +48,8 @@ export default function PropiedadesHuecoPage() {
       </div>
 
       <div className="lm-tabs" role="tablist">
-        <button role="tab" className="lm-tab" aria-selected={pestana === "definicion"} onClick={() => cambiarPestana("definicion")}><Icon name="list" /> Definición por estructura</button>
-        <button role="tab" className="lm-tab" aria-selected={pestana === "valores"} onClick={() => cambiarPestana("valores")}><Icon name="table_rows" /> Valores por flota</button>
+        <button role="tab" className="lm-tab" aria-selected={pestana === "definicion"} onClick={() => cambiarPestana("definicion")}>Definición por estructura</button>
+        <button role="tab" className="lm-tab" aria-selected={pestana === "valores"} onClick={() => cambiarPestana("valores")}>Valores por flota</button>
       </div>
 
       {pestana === "valores" ? (
