@@ -3,11 +3,13 @@
 // (Prueba, 18-11-2026) Valores de propiedades de hueco de una flota con una estructura (una configuración).
 // Se ven por hueco y se cambian aquí; se guardan solo para esta flota. La definición (qué propiedades tiene cada hueco)
 // es de la estructura y se cambia en Propiedades de hueco › Definición por estructura.
+// (02-12-2026) Cancelar y Guardar arriba a la derecha (sin barra inferior). Guardar abre un pop up de resumen
+// («Estás cambiando los valores… de <flota> con <estructura>») con Cancelar y OK; al aceptar se vuelve a Valores por flota.
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Banner, Breadcrumb, Button, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
 import { ListaPropsHueco } from "@/components/configuracion-prueba/propiedades";
 import { valoresRellenos } from "@/components/configuracion-prueba/props-hueco";
 import type { PropsHueco } from "@/lib/model";
@@ -23,6 +25,7 @@ export default function ValoresHuecoPage() {
   const est = c ? store.estructura(c.estructuraId) : undefined;
   const flota = c ? store.flotas.find((f) => f.id === c.flotaId) : undefined;
   const [borrador, setBorrador] = useState<PropsHueco | null>(null);
+  const [confirmar, setConfirmar] = useState(false);
 
   useEffect(() => { if (c && !borrador) setBorrador(structuredClone(c.valoresHueco ?? {})); }, [c, borrador]);
 
@@ -42,13 +45,23 @@ export default function ValoresHuecoPage() {
   const { total, rellenos } = valoresRellenos(est, borrador!);
   const cambiado = JSON.stringify(borrador) !== JSON.stringify(c.valoresHueco ?? {});
   const otras = store.configs.filter((x) => x.guardada && x.estructuraId === est.id && x.id !== c.id);
+  // Valores (hueco y propiedad) que cambian respecto a lo guardado
+  const antes = c.valoresHueco ?? {};
+  let cambios = 0;
+  new Set([...Object.keys(antes), ...Object.keys(borrador!)]).forEach((h) => {
+    new Set([...Object.keys(antes[h] ?? {}), ...Object.keys(borrador![h] ?? {})]).forEach((p) => {
+      if ((antes[h]?.[p] ?? "") !== (borrador![h]?.[p] ?? "")) cambios++;
+    });
+  });
   const guardar = () => {
     store.actualizarConfig(c.id, { valoresHueco: borrador! });
     snack(`Valores de propiedades de hueco guardados en ${flota.nombre} · ${est.nombre}`);
+    setConfirmar(false);
+    router.push(volver);
   };
 
   return (
-    <main className="lm-page" style={{ paddingBottom: 120 }}>
+    <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
           <Breadcrumb items={[{ label: "Propiedades de hueco", href: volver }, { label: `${flota.nombre} · ${est.nombre}` }]} />
@@ -56,7 +69,14 @@ export default function ValoresHuecoPage() {
             <h1 className="lm-headline-small" style={{ margin: 0 }}>{flota.nombre} · {est.nombre}</h1>
             {hayDef && (rellenos === total ? <Tag tone="success">Completos</Tag> : <Tag tone="attention">{rellenos} de {total} con valor</Tag>)}
           </span>
+          {cambiado && <span className="lm-body-small muted">Cambios sin guardar</span>}
         </div>
+        {hayDef && (
+          <div className="lm-header__actions">
+            <Button variant="outlined" onClick={() => router.push(volver)}>Cancelar</Button>
+            <Button disabled={!cambiado} onClick={() => setConfirmar(true)}>Guardar</Button>
+          </div>
+        )}
       </div>
 
       <section className="lm-surface lm-surface--p24 stack gap-20">
@@ -75,15 +95,13 @@ export default function ValoresHuecoPage() {
         )}
       </section>
 
-      {hayDef && (
-        <footer className="lm-footer-bar">
-          <div className="row gap-10" style={{ maxWidth: 1360, margin: "0 auto", padding: "var(--lm-space-15) var(--lm-space-30)" }}>
-            <Button variant="text" icon="arrow_back_ios_new" onClick={() => router.push(volver)}>Volver</Button>
-            <span className="grow lm-body-small muted">{rellenos} de {total} valores rellenos{cambiado && " · Cambios sin guardar"}</span>
-            <Button variant="outlined" disabled={!cambiado} onClick={() => setBorrador(structuredClone(c.valoresHueco ?? {}))}>Descartar cambios</Button>
-            <Button disabled={!cambiado} onClick={guardar}>Guardar cambios</Button>
-          </div>
-        </footer>
+      {confirmar && (
+        <Dialog title="¿Guardar los valores de propiedades de hueco?" onClose={() => setConfirmar(false)}
+          message={`Estás cambiando los valores de propiedades de hueco de ${flota.nombre} con ${est.nombre}: ${cambios} ${cambios === 1 ? "valor" : "valores"}. Quedarán ${rellenos} de ${total} con valor. ¿Estás seguro?`}
+          footer={<>
+            <Button variant="outlined" onClick={() => setConfirmar(false)}>Cancelar</Button>
+            <Button onClick={guardar}>OK</Button>
+          </>} />
       )}
     </main>
   );
