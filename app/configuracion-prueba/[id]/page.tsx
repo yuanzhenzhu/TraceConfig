@@ -89,8 +89,6 @@ export default function AsistentePage() {
   const listoAnadir = !!anadir && unidadesOk && todasCargadas(cv, raiz, anadir.antes);
   const hayCambiosAnadir = !!anadir && (cv.unidades !== c.unidades || JSON.stringify(cv.plantillas) !== JSON.stringify(raiz ? plantillasIniciales(raiz) : {}) || Object.keys(cv.plantillasUnidad ?? {}).length > 0);
   const qsModo = anadir ? "&modo=anadir" : "";
-  // Nº de la configuración dentro de su flota (tarjeta «Configuración N» del paso 1)
-  const numCfg = store.configs.filter((x) => x.flotaId === c.flotaId && x.guardada).findIndex((x) => x.id === c.id) + 1 || 1;
 
   const v1 = paso1Valido(c, est);
   // Los pasos siguientes dependen de la estructura: solo se puede ir a ellos una vez confirmada (al guardar el paso 1).
@@ -170,10 +168,11 @@ export default function AsistentePage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          {/* (02-12-2026) Migas: Configuración de flotas › Configuración */}
-          <Breadcrumb items={[{ label: "Configuración de flotas", href: "/configuracion-prueba" }, { label: "Configuración" }]} />
+          {/* (02-12-2026) Migas: Configuraciones de flota › Configuración. Título «Configuración» con etiqueta «Flota - Estructura» */}
+          <Breadcrumb items={[{ label: "Configuraciones de flota", href: "/configuracion-prueba" }, { label: "Configuración" }]} />
           <span className="row gap-15">
-            <h1 className="lm-headline-small" style={{ margin: 0 }}>{c.estructuraId ? etiquetaCfg(store, c) : "Nueva configuración"}</h1>
+            <h1 className="lm-headline-small" style={{ margin: 0 }}>Configuración</h1>
+            <Tag tone="primary">{[flota.nombre, est?.nombre].filter(Boolean).join(" - ")}</Tag>
             {c.guardada && (soloLectura ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>)}
           </span>
         </div>
@@ -202,7 +201,7 @@ export default function AsistentePage() {
       {p === 1 ? (
         <section className="lm-surface lm-surface--p24 stack gap-20">
           {stepper(true)}
-          <TarjetaConfiguracion conBorde key={`${c.id}-${anadir ? "anadir" : "alta"}`} titulo={`Configuración ${numCfg}`}
+          <TarjetaConfiguracion conBorde key={`${c.id}-${anadir ? "anadir" : "alta"}`}
             unidades={cv.unidades} estructuraId={c.estructuraId ?? ""} opciones={[]} estructuraFija
             soloLectura={!anadir} minUnidades={anadir?.antes} onGuardar={guardarPaso1}
             // (30-11-2026) Al volver al paso 1 con la configuración sin terminar: panel de info, solo con texto

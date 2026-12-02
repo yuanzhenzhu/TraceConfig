@@ -9,8 +9,9 @@ import { Button, InfoTooltip } from "../ds";
 import { useStore } from "@/lib/store";
 import type { Estructura } from "@/lib/model";
 
-export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones, estructuraFija, soloLectura, minUnidades, aviso, onGuardar, conBorde }: {
-  titulo: string;
+export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones, estructuraFija, soloLectura, minUnidades, aviso, onGuardar, onEstructura, conBorde }: {
+  /** (02-12-2026) Sin título: ya no se muestra «Configuración N» */
+  titulo?: string;
   unidades?: number | null;
   estructuraId?: string;
   /** Estructuras que se pueden elegir (si la estructura está fija, solo se muestra la suya) */
@@ -21,6 +22,8 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
   minUnidades?: number;
   aviso?: ReactNode;
   onGuardar?: (unidades: number, estructuraId: string) => void;
+  /** Al elegir otra estructura (para la etiqueta del título de la página) */
+  onEstructura?: (estructuraId: string) => void;
   /** Tarjeta con borde dentro de otra superficie, en lugar de superficie propia */
   conBorde?: boolean;
 }) {
@@ -45,7 +48,7 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
   return (
     <section className={conBorde ? "stack gap-20" : "lm-surface lm-surface--p24 stack gap-20"}
       style={conBorde ? { padding: "var(--lm-space-15)", border: "1px solid var(--lm-sys-outline-variant)", borderRadius: "var(--lm-corner-30)" } : undefined}>
-      <h2 className="lm-title-small" style={{ margin: 0 }}>{titulo}</h2>
+      {titulo && <h2 className="lm-title-small" style={{ margin: 0 }}>{titulo}</h2>}
       {aviso}
       {/* (24-11-2026) Ya confirmada: los mismos campos, no editables (sin borde de foco ni cursor de escritura)
           pero con el valor bien legible (on-surface al 100%, no al 38% del estado Disabled). */}
@@ -72,7 +75,7 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
         </Campo>
         <Campo error={errEstructura}>
           <select id="cfg-est" className="lm-select" value={estId} disabled={!hay || estructuraFija || soloLectura} aria-label="Estructura" aria-required="true"
-            aria-invalid={!!errEstructura} style={{ ...ALTO, ...(estId ? {} : { color: "var(--lm-sys-on-surface-variant)" }) }} onChange={(e) => setEstId(e.target.value)}>
+            aria-invalid={!!errEstructura} style={{ ...ALTO, ...(estId ? {} : { color: "var(--lm-sys-on-surface-variant)" }) }} onChange={(e) => { setEstId(e.target.value); onEstructura?.(e.target.value); }}>
             <option value="">{hay ? "Estructura" : "No hay estructuras disponibles"}</option>
             {lista.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
           </select>

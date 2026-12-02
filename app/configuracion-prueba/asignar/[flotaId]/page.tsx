@@ -9,7 +9,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Loading, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
 import { driversIniciales, plantillasIniciales } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { StepperPrueba } from "@/components/configuracion-prueba/stepper";
@@ -29,6 +29,8 @@ export default function AsignarEstructuraPage() {
   // Estructura recién creada desde aquí (vuelve de Estructuras con ?estructura=<id>)
   const [creada, setCreada] = useState<string | null>(null);
   const [listoQs, setListoQs] = useState(false);
+  // Estructura elegida en la tarjeta (aún sin guardar), para la etiqueta del título
+  const [estElegida, setEstElegida] = useState("");
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -72,9 +74,13 @@ export default function AsignarEstructuraPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          {/* (02-12-2026) Migas: Configuración de flotas › Configuración */}
-          <Breadcrumb items={[{ label: "Configuración de flotas", href: "/configuracion-prueba" }, { label: "Configuración" }]} />
-          <h1 className="lm-headline-small" style={{ margin: 0 }}>{flota.nombre}</h1>
+          {/* (02-12-2026) Migas: Configuraciones de flota › Configuración. Título «Configuración» con etiqueta «Flota - Estructura»,
+              que se completa al elegir la estructura */}
+          <Breadcrumb items={[{ label: "Configuraciones de flota", href: "/configuracion-prueba" }, { label: "Configuración" }]} />
+          <span className="row gap-15">
+            <h1 className="lm-headline-small" style={{ margin: 0 }}>Configuración</h1>
+            <Tag tone="primary">{[flota.nombre, store.estructura(estElegida || creada || "")?.nombre].filter(Boolean).join(" - ")}</Tag>
+          </span>
         </div>
       </div>
 
@@ -82,8 +88,7 @@ export default function AsignarEstructuraPage() {
       <section className="lm-surface lm-surface--p24 stack gap-20">
       <StepperPrueba plano actual={1} hecho={() => false} bloqueado={(x) => x !== 1} />
 
-      <TarjetaConfiguracion conBorde key={String(sinEstructuras)} titulo={`Configuración ${suyas.length + 1}`}
-        estructuraId={creada ?? ""} opciones={disponibles}
+      <TarjetaConfiguracion conBorde key={String(sinEstructuras)} estructuraId={creada ?? ""} opciones={disponibles} onEstructura={setEstElegida}
         onGuardar={(unidades, estructuraId) => setPendiente({ unidades, estructuraId })}
         aviso={!disponibles.length && (
           <Banner type="attention" title="No hay estructuras disponibles"
