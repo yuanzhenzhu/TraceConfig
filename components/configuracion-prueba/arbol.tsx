@@ -64,6 +64,9 @@ export function ArbolVista({ raiz }: { raiz: Nodo }) {
 }
 
 /* ---------- Editor ---------- */
+/** Ancho de las cajas de inicio (240 px) */
+const CAJA = "calc(var(--lm-space-100) * 2.5)";
+
 export function EditorEstructura({
   raiz, onChange, soloExtremos, onUsarExistente, sinAviso,
 }: { raiz: Nodo; onChange: (r: Nodo) => void; soloExtremos?: boolean; onUsarExistente?: () => void; sinAviso?: boolean }) {
@@ -125,7 +128,7 @@ export function EditorEstructura({
         <Banner type="attention" title="Solo se puede modificar por los extremos">
           La estructura ya está en uso. Puedes añadir elementos nuevos y eliminar extremos, pero no mover ni eliminar niveles intermedios.
         </Banner>
-      ) : (
+      ) : onUsarExistente ? null : (
         <Banner type="info">
           Arrastra categorías al árbol o selecciona un elemento y pulsa una categoría. Cuando guardes las unidades, la estructura solo podrá modificarse por los extremos.
         </Banner>
@@ -136,9 +139,8 @@ export function EditorEstructura({
       )}
       <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: "var(--lm-space-20)", alignItems: "start" }}>
         <aside className="lm-card stack gap-10" aria-label="Lista de categorías">
-          <span className="lm-title-small">Categorías</span>
-          <SearchInput label="Buscar categoría" placeholder="Buscar categoría" value={busca} onChange={setBusca} />
-          <span className="lm-body-small muted">Se añadirán dentro de: <strong>{seleccionado.nombre}</strong></span>
+          {/* (02-12-2026) Sin leyendas, como en el Figma 1129:10614: sin título «Categorías» ni «Se añadirán dentro de» */}
+          <SearchInput label="Buscar componente" placeholder="Buscar componente" value={busca} onChange={setBusca} />
           <div className="stack" style={{ maxHeight: 420, overflow: "auto" }}>
             {categorias.map((c) => (
               <button key={c} draggable onDragStart={(e) => e.dataTransfer.setData("lm/categoria", c)}
@@ -160,27 +162,28 @@ export function EditorEstructura({
             onDragOver={(e) => { e.preventDefault(); setSobre(raiz.id); }}
             onDragLeave={() => setSobre(null)}
             onDrop={(e) => onDrop(e, raiz.id)}
-            className="row gap-20"
+            className="row"
             style={{
               justifyContent: "center", alignItems: "center", flexWrap: "wrap", minHeight: "calc(var(--lm-space-100) * 4)",
               padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)",
               border: `1px dashed ${sobre === raiz.id ? "var(--lm-sys-primary)" : "var(--lm-sys-outline-variant)"}`,
               background: sobre === raiz.id ? "var(--lm-sys-secondary-container)" : undefined,
             }}>
-            {/* Desde cero también se puede pulsar: muestra el árbol con Tren como primer nivel */}
-            <button type="button" onClick={() => { setDesdeCero(true); setSel(raiz.id); }} aria-label="Empezar desde cero"
-              className="stack gap-20" style={{ width: "calc(var(--lm-space-100) * 2.5)", padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", border: "1px dashed var(--lm-sys-outline-variant)", color: "var(--lm-sys-on-surface-variant)", background: "transparent", textAlign: "left", cursor: "pointer", font: "inherit" }}>
-              <span className="stack gap-10">
+            {/* (02-12-2026) Cajas según el Figma 1352:35459: 240 px, 16 px de gap, misma altura (stretch), padding 16,
+                título title/small y texto body/small en on-surface-variant. Desde cero también se puede pulsar (árbol con Tren) */}
+            <div className="row gap-20" style={{ alignItems: "stretch" }}>
+              <button type="button" onClick={() => { setDesdeCero(true); setSel(raiz.id); }} aria-label="Empezar desde cero"
+                className="stack gap-10" style={{ width: CAJA, padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", border: "1px dashed var(--lm-sys-outline-variant)", color: "var(--lm-sys-on-surface-variant)", background: "var(--lm-sys-surface)", textAlign: "left", justifyContent: "flex-start", cursor: "pointer", font: "inherit" }}>
                 <span className="lm-title-small">Desde cero</span>
-                <span className="lm-body-small">Arrastra un componente de la lista y suéltalo <strong>aquí</strong>, o pulsa para empezar. Tren será el primer nivel del árbol</span>
-              </span>
-            </button>
-            <div className="stack gap-20" style={{ width: "calc(var(--lm-space-100) * 2.5)", padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", background: "var(--lm-sys-surface-container-low)", color: "var(--lm-sys-on-surface-variant)", alignItems: "flex-start" }}>
-              <div className="stack gap-10">
-                <span className="lm-title-small">Partir desde una estructura</span>
-                <span className="lm-body-small">Copia una estructura existente como base. La original no se modifica</span>
+                <span className="lm-body-small">Arrastra un componente de la lista y suéltalo <span style={{ fontWeight: 500 }}>aquí</span>. Será el primer componente del árbol.</span>
+              </button>
+              <div className="stack gap-20" style={{ width: CAJA, padding: "var(--lm-space-20)", borderRadius: "var(--lm-corner-30)", background: "var(--lm-sys-surface-container-low)", color: "var(--lm-sys-on-surface-variant)", alignItems: "flex-start" }}>
+                <div className="stack gap-10">
+                  <span className="lm-title-small">Partir desde una estructura</span>
+                  <span className="lm-body-small">Copia una estructura existente como base. La original no se modifica</span>
+                </div>
+                <Button variant="text" small onClick={onUsarExistente}>Usar estructura existente</Button>
               </div>
-              <Button variant="text" small onClick={onUsarExistente}>Usar estructura existente</Button>
             </div>
           </section>
         ) : (

@@ -7,7 +7,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, Icon, Loading, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, Loading, Tag, useSnackbar } from "@/components/ds";
 import { ArbolVista, EditorEstructura } from "@/components/configuracion-prueba/arbol";
 import { clonar, contarHuecos, diferencia, nodo, nuevoId, type Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -172,14 +172,16 @@ export default function EditarEstructuraPage() {
 
         <section className="lm-surface lm-surface--p24 stack gap-20">
           <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "var(--lm-space-20)" }}>
-            <Field label="Nombre" required htmlFor="e-nombre" error={errNombre || (nombreRepetido ? "Ya existe una estructura con este nombre" : "")}>
-              <input id="e-nombre" className="lm-input" value={borrador.nombre} aria-invalid={!!errNombre || nombreRepetido} placeholder="Por ejemplo: Estructura 4"
+            {/* (02-12-2026) Sin leyendas (Figma 1129:10614): el nombre del campo va como placeholder y aria-label */}
+            <div className="lm-field">
+              <input id="e-nombre" className="lm-input" value={borrador.nombre} aria-invalid={!!errNombre || nombreRepetido} aria-required="true" aria-label="Nombre" placeholder="Nombre"
                 onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })} />
-            </Field>
-            <Field label="Descripción" htmlFor="e-desc">
-              <input id="e-desc" className="lm-input" value={borrador.descripcion} placeholder="Por ejemplo: Tren de 4 coches"
+              {(errNombre || nombreRepetido) && <span className="lm-field__support lm-field__support--error" role="alert">{errNombre || "Ya existe una estructura con este nombre"}</span>}
+            </div>
+            <div className="lm-field">
+              <input id="e-desc" className="lm-input" value={borrador.descripcion} aria-label="Descripción (opcional)" placeholder="Descripción (opcional)"
                 onChange={(e) => setBorrador({ ...borrador, descripcion: e.target.value })} />
-            </Field>
+            </div>
           </div>
           {/* (30-11-2026) El punto de partida ya no va en radios: con la estructura vacía, la zona derecha del editor
               muestra «Desde cero» (arrastrar el primer componente) y «Partir desde una estructura» (Figma 1129:10658) */}
