@@ -26,7 +26,7 @@ import type { PasoProps } from "./pasos-1-3";
 const ESTADO: Record<EstadoPlantilla, { tone: "attention" | "success" | "error"; txt: string }> = {
   pendiente: { tone: "attention", txt: "Pendiente" },
   cargada: { tone: "success", txt: "Cargada" },
-  errores: { tone: "error", txt: "Con errores" },
+  errores: { tone: "error", txt: "Error" },
 };
 
 /** Genera la plantilla CSV (separador ;) de una categoría y la descarga. */
@@ -98,9 +98,13 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
   const unidades = Array.from({ length: Math.max(0, (c.unidades ?? 0) - desde) }, (_, i) => desde + i + 1);
   const pu = c.plantillasUnidad ?? {};
   // Modo ya fijado si se ha subido alguna plantilla (cargada o con errores); si no, se elige al entrar
-  const subidaCat = cats.some((x) => (c.plantillas[x.categoria] ?? "pendiente") !== "pendiente");
-  const subidaUni = unidades.some((u) => (pu[String(u)] ?? "pendiente") !== "pendiente");
-  const fijado: Forma | null = subidaUni && !subidaCat ? "unidad" : subidaCat ? "categoria" : null;
+  // Con modo ya elegido si hay alguna plantilla subida (cargada o con error)
+  const tocadaCat = cats.some((x) => (c.plantillas[x.categoria] ?? "pendiente") !== "pendiente");
+  const tocadaUni = unidades.some((u) => (pu[String(u)] ?? "pendiente") !== "pendiente");
+  const fijado: Forma | null = tocadaUni && !tocadaCat ? "unidad" : tocadaCat ? "categoria" : null;
+  // (02-12-2026) El modo solo queda fijo cuando se carga alguna plantilla: una con error no carga nada (Figma 1373:54335)
+  const subidaCat = cats.some((x) => c.plantillas[x.categoria] === "cargada");
+  const subidaUni = unidades.some((u) => pu[String(u)] === "cargada");
   const [forma, setForma] = useState<Forma | null>(() => fijado ?? (consulta && !anadir ? "categoria" : null));
   const [eleccion, setEleccion] = useState<Forma>("unidad");
   const registros = cats.reduce((s, x) => s + x.huecos, 0) * unidades.length;
@@ -144,18 +148,18 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
 
   return (
     <section className="lm-surface lm-surface--p24 stack gap-20">
-      {/* Paso 5b: Completitud y Modo de subida (Figma 1262:63122) */}
-      <div className="row gap-30" style={{ alignItems: "flex-start" }}>
-        <div className="stack gap-5" style={{ minWidth: "calc(var(--lm-space-100) * 2)" }}>
-          <span className="lm-label-small muted">COMPLETITUD</span>
-          <span>{cargadas}/{totalPl}</span>
-        </div>
-        <div className="stack gap-5">
+      {/* Paso 5b: Modo de subida y Completitud, en una caja surface-container-low (Figma 1373:54335) */}
+      <div className="row gap-30" style={{ alignItems: "flex-start", background: "var(--lm-sys-surface-container-low)", borderRadius: "var(--lm-corner-30)", padding: "var(--lm-space-15) var(--lm-space-20)" }}>
+        <div className="stack gap-5" style={{ minWidth: "calc(var(--lm-space-100) * 1.5)" }}>
           <span className="lm-label-small muted">MODO DE SUBIDA</span>
-          <span className="row gap-10">
+          <span className="row gap-10" style={{ minHeight: "var(--lm-space-40)" }}>
             {forma === "categoria" ? "Por categoría" : "Por unidad"}
             {puedeCambiar && <Button variant="text" small onClick={() => { setEleccion(forma); setForma(null); }}>Cambiar modo</Button>}
           </span>
+        </div>
+        <div className="stack gap-5">
+          <span className="lm-label-small muted">COMPLETITUD</span>
+          <span className="row" style={{ minHeight: "var(--lm-space-40)" }}>{cargadas}/{totalPl}</span>
         </div>
       </div>
       {!soloLectura && completo && (

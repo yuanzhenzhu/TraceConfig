@@ -12,7 +12,7 @@ import { Paso4 } from "@/components/configuracion-prueba/pasos-4-6";
 import { Paso7 } from "@/components/configuracion-prueba/pasos-7-8";
 import { PASOS_PRUEBA, StepperPrueba } from "@/components/configuracion-prueba/stepper";
 import { TarjetaConfiguracion } from "@/components/configuracion-prueba/tarjeta-configuracion";
-import { plantillasIniciales, type Configuracion, type Flota } from "@/lib/model";
+import { categoriasDe, plantillasIniciales, type Configuracion, type EstadoPlantilla, type Flota } from "@/lib/model";
 import { plantillasCompletas, todasCargadas } from "@/components/configuracion-prueba/plantillas";
 import { useStore } from "@/lib/store";
 import { BannerInfo } from "@/components/configuracion-prueba/banner-info";
@@ -40,6 +40,8 @@ export default function AsistentePage() {
   const [borr, setBorr] = useState<Pick<Configuracion, "unidades" | "plantillas" | "intentosPlantilla" | "plantillasUnidad"> | null>(null);
   const [salirAnadir, setSalirAnadir] = useState(false);
   const [salirAlta, setSalirAlta] = useState(false);
+  // (02-12-2026) Estados de prototipo del paso 5 (Plantillas): sin rellenar, avanzado, con error y completado
+  const [demo5, setDemo5] = useState<{ tipo: string; n: number }>({ tipo: "", n: 0 });
   // (Prueba, 24-11-2026) Pasos 2, 3 y 4 con Cancelar y Guardar: al entrar se guarda una copia para poder descartar los cambios.
   const [copia, setCopia] = useState<{ paso: number; drivers: Configuracion["drivers"]; valoresHueco: Configuracion["valoresHueco"]; propsCategoria: typeof store.propsCategoria } | null>(null);
   useEffect(() => {
@@ -217,7 +219,7 @@ export default function AsistentePage() {
           <Button onClick={guardarPaso}>Guardar</Button>
         </div>
       )}
-      {p === 7 && est && <Paso7 {...props} />}
+      {p === 7 && est && <Paso7 key={demo5.n} {...props} />}
 
       {p === 7 && !(soloLectura && !anadir) && (
         // (Prueba, 24-11-2026) Último paso: Cancelar y Finalizar, en el alta y al añadir unidades.
@@ -234,6 +236,25 @@ export default function AsistentePage() {
             </>
           )}
         </div>
+      )}
+
+      {/* (02-12-2026) Estados de prototipo del paso 5: cambian las plantillas de esta configuración (se restablecen con
+          «Restablecer datos de ejemplo»). Sin rellenar: se elige el modo. Avanzado: niveles 1 y 2 cargados.
+          Con error: la del primer nivel con error. Completado: todas cargadas. */}
+      {p === 7 && !soloLectura && raiz && (
+        <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
+          <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
+          {([["sin", "Sin rellenar"], ["avanzado", "Avanzado"], ["error", "Con error"], ["completado", "Completado"]] as const).map(([t, txt]) => (
+            <button key={t} className="lm-chip" aria-pressed={demo5.tipo === t} onClick={() => {
+              const cats = categoriasDe(raiz);
+              const min = Math.min(...cats.map((x) => x.nivel));
+              const estado = (x: { nivel: number }, i: number): EstadoPlantilla =>
+                t === "completado" ? "cargada" : t === "avanzado" ? (x.nivel <= min + 1 ? "cargada" : "pendiente") : t === "error" && i === 0 ? "errores" : "pendiente";
+              set({ plantillas: Object.fromEntries(cats.map((x, i) => [x.categoria, estado(x, i)])), plantillasUnidad: {} });
+              setDemo5((d) => ({ tipo: t, n: d.n + 1 }));
+            }}>{txt}</button>
+          ))}
+        </footer>
       )}
 
       {/* Alta: al cancelar en Plantillas no se pierde nada; lo subido queda guardado para seguir después */}
