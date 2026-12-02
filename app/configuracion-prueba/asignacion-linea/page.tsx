@@ -11,7 +11,7 @@
 // de cada unidad es ficticia (una de cada cuatro empieza sin asignar).
 
 import { useMemo, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
 import { unidadesDe } from "@/lib/activos";
 import { useStore } from "@/lib/store";
 import { LINEAS, fechaHora, nombreLinea, soloFecha, soloHora, useAsignacionLinea, type Asignacion } from "@/components/configuracion-prueba/lineas";
@@ -55,7 +55,6 @@ export default function LineasPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Líneas" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Líneas</h1>
         </div>
         <div className="lm-header__actions">

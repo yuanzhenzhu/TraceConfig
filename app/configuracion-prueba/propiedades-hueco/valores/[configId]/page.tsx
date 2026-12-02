@@ -51,7 +51,7 @@ export default function ValoresHuecoPage() {
     <main className="lm-page" style={{ paddingBottom: 120 }}>
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Propiedades de hueco", href: volver }, { label: `${flota.nombre} · ${est.nombre}` }]} />
+          <Breadcrumb items={[{ label: "Propiedades de hueco", href: volver }, { label: `${flota.nombre} · ${est.nombre}` }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>{flota.nombre} · {est.nombre}</h1>
             {hayDef && (rellenos === total ? <Tag tone="success">Completos</Tag> : <Tag tone="attention">{rellenos} de {total} con valor</Tag>)}

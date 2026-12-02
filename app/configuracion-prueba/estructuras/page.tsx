@@ -6,7 +6,7 @@
 
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, Field, Icon, IconButton, InfoTooltip, Loading, useSnackbar } from "@/components/ds";
+import { Banner, Button, Dialog, Field, Icon, IconButton, InfoTooltip, Loading, useSnackbar } from "@/components/ds";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { MenuSubmenu } from "@/components/configuracion-prueba/menu-submenu";
 import type { Configuracion, Estructura } from "@/lib/model";
@@ -37,7 +37,6 @@ export default function EstructurasPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Estructuras" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Estructuras</h1>
           <span className="muted">Catálogo común del cliente. Un cambio en una estructura afecta a todas las configuraciones que la usan.</span>
         </div>

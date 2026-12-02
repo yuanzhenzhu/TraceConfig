@@ -44,7 +44,7 @@ export default function DefinicionHuecoPage() {
     <main className="lm-page" style={{ paddingBottom: 120 }}>
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Propiedades de hueco", href: volver }, { label: est.nombre }]} />
+          <Breadcrumb items={[{ label: "Propiedades de hueco", href: volver }, { label: est.nombre }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Definición de propiedades de hueco · {est.nombre}</h1>
           <span className="muted">Qué propiedades tiene cada hueco de {est.nombre}. Los valores se dan por flota, en Valores por flota.</span>
         </div>

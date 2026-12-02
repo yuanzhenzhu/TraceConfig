@@ -8,7 +8,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Breadcrumb, Button, Field, IconButton, Loading, useSnackbar } from "@/components/ds";
+import { Button, Field, IconButton, Loading, useSnackbar } from "@/components/ds";
 import { useStore } from "@/lib/store";
 import { porCategoria, porUnidad, porcentaje, recibirTodos, huecosPendientes, useRecepcion, type FilaCategoria } from "@/components/configuracion-prueba/recepcion";
 import { DialogSubirRecepcion, Rellenado, descargarPlantillaRecepcion } from "@/components/configuracion-prueba/recepcion-plantilla";
@@ -54,7 +54,6 @@ export default function RecepcionUnidadPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Recepción en unidad" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Recepción en unidad</h1>
         </div>
       </div>

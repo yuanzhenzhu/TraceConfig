@@ -44,7 +44,7 @@ export default function RecepcionUnidadDetallePage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Recepción en unidad", href: "/configuracion-prueba/recepcion-unidad" }, { label: `Unidad ${unidad}` }]} />
+          <Breadcrumb items={[{ label: "Recepción en unidad", href: "/configuracion-prueba/recepcion-unidad" }, { label: `Unidad ${unidad}` }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Unidad {unidad}</h1>
             <Rellenado total={fila.total} vacios={fila.pendientes.length} />

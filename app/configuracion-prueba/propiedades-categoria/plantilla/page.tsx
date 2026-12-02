@@ -93,7 +93,7 @@ export default function ValoresPropsPlantillaPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Propiedades de categoría", href: "/configuracion-prueba/propiedades-categoria" }, { label: "Con plantilla" }]} />
+          <Breadcrumb items={[{ label: "Propiedades de categoría", href: "/configuracion-prueba/propiedades-categoria" }, { label: "Con plantilla" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Cargar valores de propiedades de categoría con plantilla</h1>
         </div>
       </div>

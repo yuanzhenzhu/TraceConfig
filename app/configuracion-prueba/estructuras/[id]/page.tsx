@@ -92,7 +92,8 @@ export default function EditarEstructuraPage() {
       <main className="lm-page">
         <div className="lm-header">
           <div className="lm-header__titles">
-            <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Estructuras", href: "/configuracion-prueba/estructuras" }, { label: original.nombre }]} />
+            {/* (02-12-2026) Migas como en el Figma 1129:10614: Estructuras › <pantalla> */}
+            <Breadcrumb items={[{ label: "Estructuras", href: "/configuracion-prueba/estructuras" }, { label: original.nombre }]} />
             <span className="row gap-15">
               <h1 className="lm-headline-small" style={{ margin: 0 }}>{original.nombre}</h1>
               {enUso ? <Tag tone="primary">En uso</Tag> : <Tag tone="neutral">Sin usar</Tag>}
@@ -126,10 +127,11 @@ export default function EditarEstructuraPage() {
       <div className="lm-header">
         <div className="lm-header__titles">
           <Breadcrumb items={flotaAsignar
-            ? [{ label: "Configuración", href: "/configuracion-prueba" }, { label: `Asignar estructura a ${flotaAsignar.nombre}`, href: volverA }, { label: esNueva ? "Nueva estructura" : borrador.nombre }]
+            ? [{ label: "Configuraciones de flota", href: "/configuracion-prueba" }, { label: `Asignar estructura a ${flotaAsignar.nombre}`, href: volverA }, { label: esNueva ? "Nueva estructura" : borrador.nombre }]
             : cfg
-            ? [{ label: "Configuración", href: "/configuracion-prueba" }, { label: nombreCfg, href: volverA }, { label: esNueva ? "Nueva estructura" : borrador.nombre }]
-            : [{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Estructuras", href: "/configuracion-prueba/estructuras" }, { label: esNueva ? "Nueva estructura" : borrador.nombre }]} />
+            ? [{ label: "Configuraciones de flota", href: "/configuracion-prueba" }, { label: nombreCfg, href: volverA }, { label: esNueva ? "Nueva estructura" : borrador.nombre }]
+            // (02-12-2026) Migas como en el Figma 1129:10614: Estructuras › Nueva estructura (o el nombre al modificar)
+            : [{ label: "Estructuras", href: "/configuracion-prueba/estructuras" }, { label: esNueva ? "Nueva estructura" : borrador.nombre }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>{esNueva ? "Nueva estructura" : `Modificar ${original!.nombre}`}</h1>
             {!esNueva && (enUso ? <Tag tone="primary">En uso</Tag> : <Tag tone="neutral">Sin usar</Tag>)}

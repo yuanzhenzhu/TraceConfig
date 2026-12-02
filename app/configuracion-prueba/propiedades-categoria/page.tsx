@@ -5,7 +5,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, Loading, useSnackbar } from "@/components/ds";
+import { Banner, Button, Dialog, Loading, useSnackbar } from "@/components/ds";
 import { EditorPropsCategoria } from "@/components/configuracion-prueba/propiedades";
 import { CATEGORIAS, categoriasDe, type PropsCategoria } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -37,7 +37,6 @@ export default function PropiedadesCategoriaPage() {
     <main className="lm-page" style={{ paddingBottom: 120 }}>
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Propiedades de categoría" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Propiedades de categoría</h1>
           <span className="muted">Qué propiedades se registran para cada categoría de activo (por ejemplo, el diámetro de las ruedas) y si guardan histórico. Son únicas para todo el cliente.</span>
         </div>

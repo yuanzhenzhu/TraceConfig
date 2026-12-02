@@ -8,7 +8,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Breadcrumb, Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, SearchInput, useSnackbar } from "@/components/ds";
+import { Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, SearchInput, useSnackbar } from "@/components/ds";
 import { generarActivos, type Activo } from "@/lib/activos";
 import { CATEGORIAS } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -53,7 +53,6 @@ export default function CambioNumeroSeriePage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Nº de serie" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Nº de serie</h1>
           <span className="muted">Cambia el nº de serie de activos ya dados de alta, montados en una unidad o guardados en un almacén.</span>
         </div>

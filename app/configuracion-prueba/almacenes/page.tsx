@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  Banner, Breadcrumb, Button, Dialog, Field, IconButton, Loading, Menu, Tag, useSnackbar,
+  Banner, Button, Dialog, Field, IconButton, Loading, Menu, Tag, useSnackbar,
 } from "@/components/ds";
 import { USOS_ALMACEN, nuevoId, type Almacen, type UsoAlmacen } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -37,7 +37,6 @@ export default function AlmacenesPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Almacenes" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Almacenes</h1>
         </div>
         <div className="lm-header__actions">

@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Breadcrumb, Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
+import { Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
 import { configsCon, huecosConPropiedades, valoresRellenos } from "@/components/configuracion-prueba/props-hueco";
 import { contarHuecos } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -41,7 +41,6 @@ export default function PropiedadesHuecoPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Propiedades de hueco" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Propiedades de hueco</h1>
           <span className="muted">Cada estructura define qué propiedades tiene cada hueco (por ejemplo, el lado de una rueda). Sus valores son de cada flota.</span>
         </div>

@@ -51,7 +51,7 @@ export default function EditarDriversPage() {
     <main className="lm-page" style={{ paddingBottom: 120 }}>
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: "Drivers", href: "/configuracion-prueba/drivers" }, { label: nombre }]} />
+          <Breadcrumb items={[{ label: "Drivers", href: "/configuracion-prueba/drivers" }, { label: nombre }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Drivers de {nombre}</h1>
             {c.estado === "activa" ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>}
