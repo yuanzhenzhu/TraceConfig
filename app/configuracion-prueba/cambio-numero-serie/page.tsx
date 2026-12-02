@@ -16,7 +16,8 @@ import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { useCambiosSerie } from "@/components/configuracion-prueba/series";
 import { Vacio } from "@/components/configuracion-prueba/vacio";
 
-const POR_PAGINA = 25;
+// (02-12-2026) Paginador completo como en Líneas y Recepción en unidad: 10 por defecto (10, 25 o 50)
+const POR_PAGINA = [10, 25, 50];
 
 export default function CambioNumeroSeriePage() {
   const store = useStore();
@@ -27,6 +28,7 @@ export default function CambioNumeroSeriePage() {
   const [cat, setCat] = useState("");
   const [filtro, setFiltro] = useState({ texto: "", cat: "" });
   const [pagina, setPagina] = useState(0);
+  const [porPagina, setPorPagina] = useState(10);
   const [editando, setEditando] = useState<Activo | null>(null);
 
   const serie = (a: Activo) => cambios[a.id] ?? a.serie;
@@ -45,7 +47,8 @@ export default function CambioNumeroSeriePage() {
 
   const lista = activos.filter((a) => (!filtro.cat || a.categoria === filtro.cat)
     && (!filtro.texto || serie(a).toLowerCase().includes(filtro.texto.toLowerCase())));
-  const visibles = lista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+  const visibles = lista.slice(pagina * porPagina, (pagina + 1) * porPagina);
+  const ultima = Math.max(0, Math.ceil(lista.length / porPagina) - 1);
   const buscar = () => { setFiltro({ texto: texto.trim(), cat }); setPagina(0); };
   const restablecer = () => { setTexto(""); setCat(""); setFiltro({ texto: "", cat: "" }); setPagina(0); };
 
@@ -102,10 +105,18 @@ export default function CambioNumeroSeriePage() {
               </tbody>
             </table>
             <div className="lm-paginator">
-              <span>{pagina * POR_PAGINA + 1} - {Math.min((pagina + 1) * POR_PAGINA, lista.length)} de {lista.length.toLocaleString("es-ES")}</span>
+              <span className="row gap-10">
+                <label htmlFor="ns-pp">Elementos por página</label>
+                <select id="ns-pp" className="lm-select lm-select--dense" value={porPagina} onChange={(e) => { setPorPagina(Number(e.target.value)); setPagina(0); }}>
+                  {POR_PAGINA.map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </span>
+              <span>{pagina * porPagina + 1} - {Math.min((pagina + 1) * porPagina, lista.length)} de {lista.length.toLocaleString("es-ES")}</span>
               <span className="row">
+                <IconButton icon="first_page" label="Primera página" disabled={pagina === 0} onClick={() => setPagina(0)} />
                 <IconButton icon="chevron_left" label="Página anterior" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)} />
-                <IconButton icon="chevron_right" label="Página siguiente" disabled={(pagina + 1) * POR_PAGINA >= lista.length} onClick={() => setPagina((p) => p + 1)} />
+                <IconButton icon="chevron_right" label="Página siguiente" disabled={pagina >= ultima} onClick={() => setPagina((p) => p + 1)} />
+                <IconButton icon="last_page" label="Última página" disabled={pagina >= ultima} onClick={() => setPagina(ultima)} />
               </span>
             </div>
           </>
