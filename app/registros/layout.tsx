@@ -11,6 +11,8 @@ import { StoreProvider } from "@/lib/store";
 
 const APARTADOS = [
   { href: "/registros/valores-propiedades-categoria", label: "Valores de propiedades de categoría" },
+  // (02-12-2026) Dar de alta componentes en un almacén con su nº de serie
+  { href: "/registros/recepcion-almacen", label: "Recepción en almacén" },
 ];
 
 // Mismas medidas que el menú de Configuración (prueba): 44 px de alto y texto body/large

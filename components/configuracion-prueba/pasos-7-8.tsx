@@ -308,8 +308,9 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
   );
 }
 
-function DialogSubida({ categoria, c, onClose, onResultado }: {
-  categoria: string; c: Configuracion; onClose: () => void; onResultado: (ok: boolean) => void;
+/** (02-12-2026) Exportado para usarlo también en Registros › Recepción en almacén (sin configuración: `c` opcional). */
+export function DialogSubida({ categoria, c, onClose, onResultado }: {
+  categoria: string; c?: Configuracion; onClose: () => void; onResultado: (ok: boolean) => void;
 }) {
   const [archivo, setArchivo] = useState<File | null>(null);
   const [validando, setValidando] = useState(false);
@@ -317,7 +318,7 @@ function DialogSubida({ categoria, c, onClose, onResultado }: {
   const subir = () => {
     setValidando(true);
     // Simulación: la plantilla de Rueda falla la primera vez para enseñar el caso de error.
-    const falla = archivo!.name.toLowerCase().includes("error") || (categoria === "Rueda" && !(c.intentosPlantilla[categoria] ?? 0));
+    const falla = archivo!.name.toLowerCase().includes("error") || (!!c && categoria === "Rueda" && !(c.intentosPlantilla[categoria] ?? 0));
     setTimeout(() => onResultado(!falla), 1200);
   };
   // (02-12-2026) Según el Figma 1263:65542: dialog-2 de 568 px con cerrar, «<Categoría>:», uploader con borde discontinuo
