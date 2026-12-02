@@ -5,7 +5,8 @@
 // dentro del asistente, para cambiar las unidades (la estructura ya está confirmada) o consultarlas. No muestra la estructura.
 
 import { useState, type ReactNode } from "react";
-import { Button, InfoTooltip } from "../ds";
+import { Button, IconButton, InfoTooltip } from "../ds";
+import { DialogVerEstructura } from "./dialog-ver-estructura";
 import { useStore } from "@/lib/store";
 import type { Estructura } from "@/lib/model";
 
@@ -31,6 +32,8 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
   const [texto, setTexto] = useState(unidades ? String(unidades) : "");
   const [estId, setEstId] = useState(estructuraId ?? "");
   const [intentado, setIntentado] = useState(false);
+  // (02-12-2026) Con una estructura elegida, el icono de info abre su visualización
+  const [ver, setVer] = useState(false);
   const elegida = store.estructura(estId);
   const lista = estructuraFija && elegida ? [elegida] : opciones;
   const hay = lista.length > 0;
@@ -62,7 +65,7 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
           </Campo>
           {elegida && (
             <span className="row" style={{ height: "var(--lm-space-50)" }}>
-              <InfoTooltip label={`Descripción de ${elegida.nombre}`} text={`${elegida.descripcion || "Sin descripción"}. Ya está confirmada y no se puede cambiar`} />
+              <IconButton icon="info" label={`Ver la estructura ${elegida.nombre}`} onClick={() => setVer(true)} />
             </span>
           )}
         </div>
@@ -81,13 +84,13 @@ export function TarjetaConfiguracion({ titulo, unidades, estructuraId, opciones,
           </select>
         </Campo>
         <span className="row gap-20" style={{ height: "var(--lm-space-50)" }}>
-          <InfoTooltip label="Información de la estructura"
-            text={elegida
-              ? `${elegida.nombre}: ${elegida.descripcion || "sin descripción"}${estructuraFija ? ". Ya está confirmada y no se puede cambiar" : ""}`
-              : "Elige la estructura de esta configuración. Una vez guardada no se podrá cambiar"} />
+          {elegida
+            ? <IconButton icon="info" label={`Ver la estructura ${elegida.nombre}`} onClick={() => setVer(true)} />
+            : <InfoTooltip label="Información de la estructura" text="Elige la estructura de esta configuración. Una vez guardada no se podrá cambiar" />}
           {!soloLectura && <Button onClick={guardar}>Guardar</Button>}
         </span>
       </div>}
+      {ver && elegida && <DialogVerEstructura estructura={elegida} onClose={() => setVer(false)} />}
     </section>
   );
 }
