@@ -240,7 +240,7 @@ export default function AsistentePage() {
 
       {/* (02-12-2026) Estados de prototipo del paso 5: cambian las plantillas de esta configuración (se restablecen con
           «Restablecer datos de ejemplo»). Sin rellenar: se elige el modo. Avanzado: niveles 1 y 2 cargados.
-          Con error: la del primer nivel con error. Completado: todas cargadas. */}
+          Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas. */}
       {p === 7 && !soloLectura && raiz && (
         <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
           <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
@@ -249,7 +249,9 @@ export default function AsistentePage() {
               const cats = categoriasDe(raiz);
               const min = Math.min(...cats.map((x) => x.nivel));
               const estado = (x: { nivel: number }, i: number): EstadoPlantilla =>
-                t === "completado" ? "cargada" : t === "avanzado" ? (x.nivel <= min + 1 ? "cargada" : "pendiente") : t === "error" && i === 0 ? "errores" : "pendiente";
+                t === "completado" ? "cargada"
+                  : (t === "avanzado" || t === "error") && x.nivel <= min + 1 ? "cargada"
+                  : t === "error" && i === cats.findIndex((y) => y.nivel > min + 1) ? "errores" : "pendiente";
               set({ plantillas: Object.fromEntries(cats.map((x, i) => [x.categoria, estado(x, i)])), plantillasUnidad: {} });
               setDemo5((d) => ({ tipo: t, n: d.n + 1 }));
             }}>{txt}</button>
