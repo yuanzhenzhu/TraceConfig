@@ -4,7 +4,12 @@
 // (Prueba, 18-11-2026) Plantillas sin niveles ni candados: cualquier plantilla se puede cargar en cualquier orden y
 // Sin contadores de unidades terminadas.
 // (Prueba, 24-11-2026) Todas las plantillas son obligatorias, en el alta y al añadir unidades.
-// Dos formas de cargarlas (pestañas): por categoría o por unidad (Excel con una pestaña por categoría).
+// Dos formas de cargarlas: por categoría o por unidad (Excel con una pestaña por categoría).
+// (02-12-2026) Según el Figma Main Trace:
+// - 1366:39051: primero se elige el modo (radios Por unidad / Por categoría, con nº de plantillas y registros) y «Seleccionar modo».
+// - 1262:63122: luego la tabla, con «Completitud» (cargadas/total) y «Modo de subida» arriba. «Cambiar modo» vuelve a elegir
+//   mientras no se haya subido ninguna plantilla. Por categoría: Nivel, Categoría, Registros pendientes, Estado y Acciones.
+//   Sin candados por nivel: las plantillas se siguen pudiendo cargar en cualquier orden (decisión del 18-11-2026).
 
 import { useRef, useState } from "react";
 import { Banner, Button, Dialog, Icon, IconButton, Spinner, Tag, useSnackbar } from "../ds";
@@ -17,8 +22,8 @@ import { resumenPropiedades } from "./propiedades";
 import { todasCargadas } from "./plantillas";
 import type { PasoProps } from "./pasos-1-3";
 
-const ESTADO: Record<EstadoPlantilla, { tone: "neutral" | "success" | "error"; txt: string }> = {
-  pendiente: { tone: "neutral", txt: "Pendiente" },
+const ESTADO: Record<EstadoPlantilla, { tone: "attention" | "success" | "error"; txt: string }> = {
+  pendiente: { tone: "attention", txt: "Pendiente" },
   cargada: { tone: "success", txt: "Cargada" },
   errores: { tone: "error", txt: "Con errores" },
 };
@@ -91,7 +96,14 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
   // Por unidad: en el alta todas las unidades; al añadir unidades, solo las nuevas
   const unidades = Array.from({ length: Math.max(0, (c.unidades ?? 0) - desde) }, (_, i) => desde + i + 1);
   const pu = c.plantillasUnidad ?? {};
-  const [forma, setForma] = useState<Forma>(() => (Object.keys(pu).length && !Object.values(c.plantillas).some((x) => x === "cargada") ? "unidad" : "categoria"));
+  // Modo ya fijado si se ha subido alguna plantilla (cargada o con errores); si no, se elige al entrar
+  const subidaCat = cats.some((x) => (c.plantillas[x.categoria] ?? "pendiente") !== "pendiente");
+  const subidaUni = unidades.some((u) => (pu[String(u)] ?? "pendiente") !== "pendiente");
+  const fijado: Forma | null = subidaUni && !subidaCat ? "unidad" : subidaCat ? "categoria" : null;
+  const [forma, setForma] = useState<Forma | null>(() => fijado ?? (consulta && !anadir ? "categoria" : null));
+  const [eleccion, setEleccion] = useState<Forma>("unidad");
+  const registros = cats.reduce((s, x) => s + x.huecos, 0) * unidades.length;
+  const nivelMin = Math.min(...cats.map((x) => x.nivel));
   const [subiendo, setSubiendo] = useState<{ forma: Forma; clave: string } | null>(null);
   const [errores, setErrores] = useState<{ forma: Forma; clave: string } | null>(null);
 
@@ -99,43 +111,71 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
   const pendUnid = unidades.filter((u) => pu[String(u)] !== "cargada").length;
   const completo = todasCargadas(c, raiz, desde);
   const etiqueta = (f: Forma, clave: string) => (f === "categoria" ? clave : `la unidad ${clave}`);
+  const fmt = (n: number) => n.toLocaleString("es-ES");
+
+  // Paso 5a: elegir el modo de subida (Figma 1366:39051)
+  if (forma === null) {
+    return (
+      <section className="lm-surface lm-surface--p24 stack gap-20">
+        <p style={{ margin: 0 }}>
+          Para activar la flota hay que subir todas las plantillas. Los dos modos cargan la misma cantidad de registros; solo cambia cómo se agrupan. <strong>Una vez subas la primera plantilla, ya no podrás cambiar de modo.</strong>
+        </p>
+        <div className="stack gap-15" role="radiogroup" aria-label="Modo de subida">
+          {([["unidad", "Por unidad", unidades.length], ["categoria", "Por categoría", cats.length]] as const).map(([v, t, n]) => (
+            <label key={v} className="lm-radio" style={{ alignItems: "flex-start" }}>
+              <input type="radio" name="modo-subida" checked={eleccion === v} onChange={() => setEleccion(v)} />
+              <span className="stack">
+                <span>{t}</span>
+                <span className="lm-body-small muted">{fmt(n)} {n === 1 ? "plantilla" : "plantillas"}; {fmt(registros)} registros</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <div><Button onClick={() => setForma(eleccion)}>Seleccionar modo</Button></div>
+      </section>
+    );
+  }
+
+  const cargadas = forma === "categoria" ? cats.length - pendCats : unidades.length - pendUnid;
+  const totalPl = forma === "categoria" ? cats.length : unidades.length;
+  // Se puede cambiar de modo mientras no se haya subido ninguna plantilla
+  const puedeCambiar = !soloLectura && !subidaCat && !subidaUni;
 
   return (
     <section className="lm-surface lm-surface--p24 stack gap-20">
-      <h2 className="lm-title-medium" style={{ margin: 0 }}>Plantillas</h2>
-      <p className="muted" style={{ margin: 0 }}>
-        {soloLectura
-          ? "Estado de las plantillas. Puedes descargarlas, pero no subirlas."
-          : `Carga los datos de ${anadir ? "las unidades nuevas" : "las unidades"} de una de estas dos formas: una plantilla por categoría (con todas las unidades) o una plantilla por unidad (un Excel con una pestaña por categoría). Hay que cargarlas todas para ${anadir ? "añadir las unidades" : "finalizar"}.`}
-      </p>
-      {!soloLectura && (completo ? (
-        <Banner type="success" title={anadir ? "Plantillas cargadas: ya puedes añadir las unidades" : "Plantillas cargadas: ya puedes finalizar"} />
-      ) : (
-        <Banner type="attention" title={forma === "categoria" ? `Faltan ${pendCats} de ${cats.length} plantillas por categoría` : `Faltan ${pendUnid} de ${unidades.length} plantillas por unidad`}>
-          {anadir ? "Si no las cargas y sales, no se guarda ningún cambio." : "Todas son obligatorias para finalizar."}
-        </Banner>
-      ))}
-
-      <div className="lm-tabs" role="tablist" style={{ marginBottom: 0 }}>
-        <button role="tab" className="lm-tab" aria-selected={forma === "categoria"} onClick={() => setForma("categoria")}>Por categoría</button>
-        <button role="tab" className="lm-tab" aria-selected={forma === "unidad"} onClick={() => setForma("unidad")}>Por unidad</button>
+      {/* Paso 5b: Completitud y Modo de subida (Figma 1262:63122) */}
+      <div className="row gap-30" style={{ alignItems: "flex-start" }}>
+        <div className="stack gap-5" style={{ minWidth: "calc(var(--lm-space-100) * 2)" }}>
+          <span className="lm-label-small muted">COMPLETITUD</span>
+          <span>{cargadas}/{totalPl}</span>
+        </div>
+        <div className="stack gap-5">
+          <span className="lm-label-small muted">MODO DE SUBIDA</span>
+          <span className="row gap-10">
+            {forma === "categoria" ? "Por categoría" : "Por unidad"}
+            {puedeCambiar && <Button variant="text" small onClick={() => { setEleccion(forma); setForma(null); }}>Cambiar modo</Button>}
+          </span>
+        </div>
       </div>
+      {!soloLectura && completo && (
+        <Banner type="success" title={anadir ? "Plantillas cargadas: ya puedes añadir las unidades" : "Plantillas cargadas: ya puedes finalizar"} />
+      )}
 
       {forma === "categoria" ? (
         <>
           <table className="lm-table">
             <thead>
-              <tr><th>Categoría</th><th className="num">Huecos por unidad</th><th className="num">Registros</th><th>Estado</th><th className="actions">Acciones</th></tr>
+              <tr><th>Nivel</th><th>Categoría</th><th className="num">Registros pendientes</th><th>Estado</th><th className="actions">Acciones</th></tr>
             </thead>
             <tbody>
               {cats.map((x) => {
                 const e = c.plantillas[x.categoria] ?? "pendiente";
                 return (
                   <tr key={x.categoria}>
+                    <td>{x.nivel - nivelMin + 1}</td>
                     <td><span className="emph">{x.categoria}</span></td>
-                    <td className="num">{x.huecos}</td>
                     <td className="num">
-                      {anadir && (c.unidades ?? 0) > anadir.antes ? (
+                      {e === "cargada" ? 0 : anadir && (c.unidades ?? 0) > anadir.antes ? (
                         // Añadir unidades: registros que ya había + los de las unidades nuevas
                         <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
                           {(x.huecos * anadir.antes).toLocaleString("es-ES")}
@@ -177,7 +217,7 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
         <>
           <table className="lm-table">
             <thead>
-              <tr><th>Unidad</th><th className="num">Activos por rellenar</th><th>Estado</th><th className="actions">Acciones</th></tr>
+              <tr><th>Unidad</th><th className="num">Registros pendientes</th><th>Estado</th><th className="actions">Acciones</th></tr>
             </thead>
             <tbody>
               {unidades.map((u) => {
