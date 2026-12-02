@@ -84,9 +84,13 @@ async function descargarPlantillaUnidad(c: Configuracion, raiz: Nodo, drivers: D
   a.click(); URL.revokeObjectURL(url);
 }
 
-type Forma = "categoria" | "unidad";
+export type Forma = "categoria" | "unidad";
 
-export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps) {
+/** (02-12-2026) formaIni y onForma: la página sabe si ya se ha elegido el modo (los estados de prototipo al añadir
+ *  unidades salen después de elegirlo) y lo conserva al cambiar de estado. */
+export function Paso7({ c, set, est, soloLectura: consulta, anadir, formaIni, onForma }: PasoProps & {
+  formaIni?: Forma | null; onForma?: (f: Forma | null) => void;
+}) {
   const soloLectura = consulta && !anadir; // al añadir unidades sí se suben plantillas
   const snack = useSnackbar();
   const store = useStore();
@@ -105,7 +109,9 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
   // (02-12-2026) El modo solo queda fijo cuando se carga alguna plantilla: una con error no carga nada (Figma 1373:54335)
   const subidaCat = cats.some((x) => c.plantillas[x.categoria] === "cargada");
   const subidaUni = unidades.some((u) => pu[String(u)] === "cargada");
-  const [forma, setForma] = useState<Forma | null>(() => fijado ?? (consulta && !anadir ? "categoria" : null));
+  const [forma, setFormaEstado] = useState<Forma | null>(() => fijado ?? formaIni ?? (consulta && !anadir ? "categoria" : null));
+  const setForma = (f: Forma | null) => { setFormaEstado(f); onForma?.(f); };
+  useEffect(() => { onForma?.(forma); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [eleccion, setEleccion] = useState<Forma>("unidad");
   const registros = cats.reduce((s, x) => s + x.huecos, 0) * unidades.length;
   // (02-12-2026) Registros pendientes: solo los de las unidades que se cargan (al añadir unidades, solo las nuevas)

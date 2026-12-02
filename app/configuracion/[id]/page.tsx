@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { Banner, Breadcrumb, Button, Dialog, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
 import { Paso2, Paso3, paso1Valido, type PasoProps } from "@/components/configuracion-prueba/pasos-1-3";
 import { Paso4 } from "@/components/configuracion-prueba/pasos-4-6";
-import { Paso7 } from "@/components/configuracion-prueba/pasos-7-8";
+import { Paso7, type Forma } from "@/components/configuracion-prueba/pasos-7-8";
 import { PASOS_PRUEBA, StepperPrueba } from "@/components/configuracion-prueba/stepper";
 import { TarjetaConfiguracion } from "@/components/configuracion-prueba/tarjeta-configuracion";
 import { categoriasDe, plantillasIniciales, type Configuracion, type EstadoPlantilla, type Flota } from "@/lib/model";
@@ -42,6 +42,8 @@ export default function AsistentePage() {
   const [salirAlta, setSalirAlta] = useState(false);
   // (02-12-2026) Estados de prototipo del paso 5 (Plantillas): sin rellenar, avanzado, con error y completado
   const [demo5, setDemo5] = useState<{ tipo: string; n: number }>({ tipo: "", n: 0 });
+  // Modo de subida elegido en Plantillas: al añadir unidades, los estados de prototipo salen después de elegirlo
+  const [forma5, setForma5] = useState<Forma | null>(null);
   // (Prueba, 24-11-2026) Pasos 2, 3 y 4 con Cancelar y Guardar: al entrar se guarda una copia para poder descartar los cambios.
   const [copia, setCopia] = useState<{ paso: number; drivers: Configuracion["drivers"]; valoresHueco: Configuracion["valoresHueco"]; propsCategoria: typeof store.propsCategoria } | null>(null);
   useEffect(() => {
@@ -219,7 +221,7 @@ export default function AsistentePage() {
           <Button onClick={guardarPaso}>Guardar</Button>
         </div>
       )}
-      {p === 7 && est && <Paso7 key={demo5.n} {...props} />}
+      {p === 7 && est && <Paso7 key={demo5.n} {...props} formaIni={anadir ? forma5 : null} onForma={setForma5} />}
 
       {p === 7 && !(soloLectura && !anadir) && (
         // (Prueba, 24-11-2026) Último paso: Cancelar y Finalizar, en el alta y al añadir unidades.
@@ -241,8 +243,9 @@ export default function AsistentePage() {
       {/* (02-12-2026) Estados de prototipo del paso 5: cambian las plantillas de esta configuración (se restablecen con
           «Restablecer datos de ejemplo»). Sin rellenar: se elige el modo. Avanzado: niveles 1 y 2 cargados.
           Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas.
-          (02-12-2026) También al añadir unidades, solo con Sin rellenar y Completado (cambian el borrador, no la configuración). */}
-      {p === 7 && (!soloLectura || anadir) && raiz && (
+          (02-12-2026) También al añadir unidades, después de elegir el modo, solo con Sin rellenar (se mantiene el modo, todo
+          pendiente) y Completado. Cambian el borrador, no la configuración. */}
+      {p === 7 && (!soloLectura || (anadir && forma5)) && raiz && (
         <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
           <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
           {(anadir
