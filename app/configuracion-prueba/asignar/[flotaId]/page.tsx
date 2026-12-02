@@ -54,7 +54,9 @@ export default function AsignarEstructuraPage() {
   const usadas = new Set(suyas.map((c) => c.estructuraId!));
   const catalogo = sinEstructuras ? store.estructuras.filter((e) => e.id === creada) : store.estructuras;
   const disponibles = catalogo.filter((e) => !usadas.has(e.id) && e.raiz.hijos.length > 0);
-  const crearEstructura = () => router.push(`/configuracion-prueba/estructuras/nueva?asignar=${flota.id}${sinEstructuras ? "&demo=sin-estructuras" : ""}`);
+  // (02-12-2026) Sin estructuras: Crear estructura abre Nueva estructura normal (Cancelar y Guardar, sin volver al asistente);
+  // al guardar o cancelar se va a Estructuras.
+  const crearEstructura = () => router.push("/configuracion-prueba/estructuras/nueva");
   const elegida = pendiente && store.estructura(pendiente.estructuraId);
 
   const aceptar = () => {
