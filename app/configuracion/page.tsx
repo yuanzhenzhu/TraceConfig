@@ -188,9 +188,9 @@ export default function ListadoPage() {
                           <span className="row gap-5 wrap">
                             {todas.length === 0 && <span className="row gap-5"><Tag tone="attention">1/3</Tag><TareasPendientes titulo="Progreso (1/3)" label={`Progreso de ${f.nombre}`} tareas={tareas(1)} accion={{ label: "Configurar", onClick: () => nuevaConfig(f.id) }} /></span>}
                             {/* (Prueba, 24-11-2026) Resumen de la flota: con alguna configuración sin terminar, «N avisos» en amarillo
-                                (con una sola configuración, su 2/3); si todas están en uso, «En uso» en verde. */}
+                                (con una sola configuración, su 2/3); si todas están en uso, «Completada» en verde (antes «En uso», 02-12-2026). */}
                             {todas.length > 0 && (enConf === 0
-                              ? <Tag tone="success">En uso</Tag>
+                              ? <Tag tone="success">Completada</Tag>
                               : unica
                               ? <span className="row gap-5"><Tag tone="attention">2/3</Tag><TareasPendientes titulo="Progreso (2/3)" label={`Progreso de ${f.nombre}`} tareas={tareas(2)} accion={{ label: "Configurar", onClick: () => configurar(unica) }} /></span>
                               : <Tag tone="attention">{enConf} {enConf === 1 ? "aviso" : "avisos"}</Tag>)}
@@ -228,7 +228,7 @@ export default function ListadoPage() {
                             <td>
                               <span className="row gap-10">
                                 {c.estado === "activa"
-                                  ? <Tag tone="success">En uso</Tag>
+                                  ? <Tag tone="success">Completada</Tag>
                                   : <span className="row gap-5"><Tag tone="attention">2/3</Tag><TareasPendientes titulo="Progreso (2/3)" label={`Progreso de ${etiquetaCfg(store, c)}`} tareas={tareas(2)} accion={{ label: "Configurar", onClick: () => router.push(`/configuracion/${c.id}`) }} /></span>}
                               </span>
                             </td>

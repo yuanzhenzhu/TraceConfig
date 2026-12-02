@@ -148,7 +148,11 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
 
   return (
     <section className="lm-surface lm-surface--p24 stack gap-20">
-      {/* Paso 5b: Modo de subida y Completitud, en una caja surface-container-low (Figma 1373:54335) */}
+      {/* (02-12-2026) Con todas las plantillas subidas, solo un banner verde «Plantillas subidas (N/N)» (Figma 1263:64406) */}
+      {cargadas === totalPl ? (
+        <Banner type="success" title={`Plantillas subidas (${cargadas}/${totalPl})`} />
+      ) : (
+      /* Paso 5b: Modo de subida y Completitud, en una caja surface-container-low (Figma 1373:54335) */
       <div className="row gap-30" style={{ alignItems: "flex-start", background: "var(--lm-sys-surface-container-low)", borderRadius: "var(--lm-corner-30)", padding: "var(--lm-space-15) var(--lm-space-20)" }}>
         <div className="stack gap-5" style={{ minWidth: "calc(var(--lm-space-100) * 1.5)" }}>
           <span className="lm-label-small muted">MODO DE SUBIDA</span>
@@ -162,8 +166,6 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
           <span className="row" style={{ minHeight: "var(--lm-space-40)" }}>{cargadas}/{totalPl}</span>
         </div>
       </div>
-      {!soloLectura && completo && (
-        <Banner type="success" title={anadir ? "Plantillas cargadas: ya puedes añadir las unidades" : "Plantillas cargadas: ya puedes finalizar"} />
       )}
 
       {forma === "categoria" ? (
@@ -426,12 +428,12 @@ export function Paso8({ c, flota, est, irA, soloLectura, anadir }: { c: Configur
           </Banner>
         )
       ) : soloLectura ? (
-        <Banner type="success" title="Configuración en uso">
+        <Banner type="success" title="Configuración completada">
           Sus unidades están operativas.
         </Banner>
       ) : todasCargadas(c, raiz) ? (
         <Banner type="info" title="Todo listo para finalizar">
-          Al finalizar, la configuración pasará a En uso y sus {c.unidades} unidades quedarán disponibles para operar.
+          Al finalizar, la configuración pasará a Completada y sus {c.unidades} unidades quedarán disponibles para operar.
         </Banner>
       ) : (
         <Banner type="attention" title="Todavía no puedes finalizar" actions={<Button variant="outlined" small onClick={() => irA(7)}>Ir a Plantillas</Button>}>

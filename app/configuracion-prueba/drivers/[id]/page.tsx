@@ -2,6 +2,8 @@
 
 // Modificar los drivers de una configuración (flota + estructura). Solo le afecta a ella.
 // El cálculo de media no es de cada configuración: tiene su propio apartado en Drivers.
+// (02-12-2026) Se abre en modo consulta con «Editar» arriba a la derecha; al editar, el botón desaparece y salen
+// Cancelar y Guardar. Sin barra inferior. Etiqueta «Completada» en vez de «En uso».
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,6 +21,7 @@ export default function EditarDriversPage() {
   const c = store.configs.find((x) => x.id === id);
   const est = c ? store.estructura(c.estructuraId) : undefined;
   const [borrador, setBorrador] = useState<DriversConfig | null>(null);
+  const [editando, setEditando] = useState(false);
 
   useEffect(() => {
     if (!store.listo || borrador || !c || !est) return;
@@ -41,22 +44,34 @@ export default function EditarDriversPage() {
   const cambiado = JSON.stringify([borrador.drivers, borrador.heredables]) !== original;
   const otras = store.usosDe(est.id).filter((x) => x.id !== c.id);
 
+  const inicial = () => structuredClone(c.drivers && c.drivers.estructuraId === est.id ? c.drivers : driversIniciales(est.raiz));
+  const cancelar = () => { setBorrador(inicial()); setEditando(false); };
   const guardar = () => {
     store.actualizarConfig(c.id, { drivers: { ...borrador, estructuraId: est.id } });
     snack(`Drivers de ${nombre} guardados`);
-    router.push("/configuracion-prueba/drivers");
+    setEditando(false);
   };
 
   return (
-    <main className="lm-page" style={{ paddingBottom: 120 }}>
+    <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
           <Breadcrumb items={[{ label: "Drivers", href: "/configuracion-prueba/drivers" }, { label: nombre }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Drivers de {nombre}</h1>
-            {c.estado === "activa" ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>}
+            {c.estado === "activa" ? <Tag tone="success">Completada</Tag> : <Tag tone="attention">2/3</Tag>}
           </span>
           <span className="muted">{flota?.nombre} · {est.nombre} · {c.unidades} unidades</span>
+        </div>
+        <div className="lm-header__actions">
+          {editando ? (
+            <>
+              <Button variant="outlined" onClick={cancelar}>Cancelar</Button>
+              <Button disabled={!cambiado} onClick={guardar}>Guardar</Button>
+            </>
+          ) : (
+            <Button icon="edit" onClick={() => setEditando(true)}>Editar</Button>
+          )}
         </div>
       </div>
 
@@ -65,20 +80,12 @@ export default function EditarDriversPage() {
           {otras.length
             ? `${est.nombre} también la usan ${otras.map((x) => etiquetaCfg(store, x)).join(", ")}, con sus propios drivers: no cambian.`
             : `Ninguna otra configuración usa ${est.nombre}.`}
-          {c.estado === "activa" && " Al ser una configuración activa, las plantillas nuevas pedirán los valores iniciales de los drivers que añadas."}
+          {c.estado === "activa" && " Al ser una configuración completada, las plantillas nuevas pedirán los valores iniciales de los drivers que añadas."}
         </Banner>
         <section className="lm-surface lm-surface--p24 stack gap-20">
-          <EditorDrivers raiz={est.raiz} valor={borrador} onChange={setBorrador} />
+          <EditorDrivers raiz={est.raiz} valor={borrador} onChange={setBorrador} soloLectura={!editando} />
         </section>
       </div>
-
-      <footer className="lm-footer-bar">
-        <div className="row gap-10" style={{ maxWidth: 1360, margin: "0 auto", padding: "var(--lm-space-15) var(--lm-space-30)" }}>
-          <span className="grow lm-body-small muted">{est.nombre}{cambiado && " · Hay cambios sin guardar"}</span>
-          <Button variant="outlined" onClick={() => router.push("/configuracion-prueba/drivers")}>Cancelar</Button>
-          <Button disabled={!cambiado} onClick={guardar}>Guardar cambios</Button>
-        </div>
-      </footer>
     </main>
   );
 }

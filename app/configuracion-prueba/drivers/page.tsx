@@ -7,6 +7,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Link from "next/link";
 import { Button, ButtonToggle, Dialog, EmptyState, Field, Icon, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
 import { cuentaDrivers } from "@/components/configuracion-prueba/drivers";
 import { DialogMedia, mismoCalculo, nombreDriver, nombreForma, type FilaMedia } from "@/components/configuracion-prueba/media";
@@ -74,7 +75,6 @@ export default function DriversPage() {
             <thead>
               <tr>
                 <th>Flota</th><th>Estructura</th><th>Drivers</th>
-                <th>Configuración</th><th className="actions"><span className="sr-only">Acciones</span></th>
               </tr>
             </thead>
             <tbody>
@@ -85,16 +85,11 @@ export default function DriversPage() {
                 const ef = driversEfectivos(c.drivers, est.raiz);
                 const tiene = DRIVERS.filter((d) => cuentaDrivers(ef.drivers, d.id) > 0).map((d) => d.nombre);
                 return (
-                  <tr key={c.id}>
-                    <td className="emph">{f?.nombre}</td>
+                  // (02-12-2026) Sin columna Configuración ni menú: la fila abre los drivers en modo consulta (con «Editar»)
+                  <tr key={c.id} style={{ cursor: "pointer" }} onClick={() => router.push(`/configuracion-prueba/drivers/${c.id}`)}>
+                    <td><Link className="emph" style={{ color: "inherit", textDecoration: "none" }} href={`/configuracion-prueba/drivers/${c.id}`} onClick={(ev) => ev.stopPropagation()} aria-label={`Drivers de ${etiquetaCfg(store, c)}`}>{f?.nombre}</Link></td>
                     <td>{est.nombre}</td>
                     <td>{tiene.length ? tiene.join(", ") : <span className="muted">Sin drivers</span>}</td>
-                    <td>{c.estado === "activa" ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>}</td>
-                    <td className="actions">
-                      <Menu label={`Acciones de ${etiquetaCfg(store, c)}`} items={[
-                        { label: "Modificar", icon: "edit", onSelect: () => router.push(`/configuracion-prueba/drivers/${c.id}`) },
-                      ]} />
-                    </td>
                   </tr>
                 );
               })}

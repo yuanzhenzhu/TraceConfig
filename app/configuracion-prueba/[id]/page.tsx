@@ -175,7 +175,7 @@ export default function AsistentePage() {
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Configuración</h1>
             <Tag tone="primary">{[flota.nombre, est?.nombre].filter(Boolean).join(" - ")}</Tag>
-            {c.guardada && (soloLectura ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>)}
+            {c.guardada && (soloLectura ? <Tag tone="success">Completada</Tag> : <Tag tone="attention">2/3</Tag>)}
           </span>
         </div>
         <div className="lm-header__actions">
@@ -190,7 +190,7 @@ export default function AsistentePage() {
               Solo puedes cambiar el número de unidades (paso 1) y cargar las plantillas (paso 5). Todas las plantillas son obligatorias. Los cambios se guardan al pulsar Finalizar en Plantillas: si sales antes, no se guarda nada.
             </Banner>
           ) : (
-            <Banner type="info" title="Estás consultando una configuración en uso">
+            <Banner type="info" title="Estás consultando una configuración completada">
               Puedes recorrer todos sus pasos y ver sus datos, pero no modificar nada.
             </Banner>
           )}
