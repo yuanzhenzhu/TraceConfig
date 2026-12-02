@@ -16,7 +16,7 @@ import { plantillasIniciales, type Configuracion, type Flota } from "@/lib/model
 import { plantillasCompletas, todasCargadas } from "@/components/configuracion-prueba/plantillas";
 import { useStore } from "@/lib/store";
 import { BannerInfo } from "@/components/configuracion-prueba/banner-info";
-import { etiquetaCfg, nombreEstructura } from "@/components/configuracion-prueba/nombre";
+import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 
 // (Prueba, 24-11-2026) Pasos: Estructura y unidades, Drivers, Propiedades hueco, Propiedades categoría
 // y Plantillas. El paso 1 de una configuración nueva está en Asignar estructura (una configuración cada vez).
@@ -170,7 +170,8 @@ export default function AsistentePage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion-prueba" }, { label: flota.nombre, href: "/configuracion-prueba" }, { label: c.estructuraId ? nombreEstructura(store, c) : "Nueva configuración" }]} />
+          {/* (02-12-2026) Migas: Configuración de flotas › Configuración */}
+          <Breadcrumb items={[{ label: "Configuración de flotas", href: "/configuracion-prueba" }, { label: "Configuración" }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>{c.estructuraId ? etiquetaCfg(store, c) : "Nueva configuración"}</h1>
             {c.guardada && (soloLectura ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>)}
