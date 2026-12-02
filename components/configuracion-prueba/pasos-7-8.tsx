@@ -108,6 +108,8 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
   const [forma, setForma] = useState<Forma | null>(() => fijado ?? (consulta && !anadir ? "categoria" : null));
   const [eleccion, setEleccion] = useState<Forma>("unidad");
   const registros = cats.reduce((s, x) => s + x.huecos, 0) * unidades.length;
+  // (02-12-2026) Registros pendientes: solo los de las unidades que se cargan (al añadir unidades, solo las nuevas)
+  const pendientesDe = (huecos: number) => (huecos * unidades.length).toLocaleString("es-ES");
   const nivelMin = Math.min(...cats.map((x) => x.nivel));
   const [subiendo, setSubiendo] = useState<{ forma: Forma; clave: string } | null>(null);
   const [errores, setErrores] = useState<{ forma: Forma; clave: string } | null>(null);
@@ -186,7 +188,7 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
                       {/* Contenido atenuado al 38 % (estado Disabled) */}
                       <td style={{ opacity: "var(--lm-state-disabled-content)" }}>{nivel}</td>
                       <td style={{ opacity: "var(--lm-state-disabled-content)" }}>{x.categoria}</td>
-                      <td className="num" style={{ opacity: "var(--lm-state-disabled-content)" }}>{(x.huecos * (c.unidades ?? 0)).toLocaleString("es-ES")}</td>
+                      <td className="num" style={{ opacity: "var(--lm-state-disabled-content)" }}>{pendientesDe(x.huecos)}</td>
                       <td style={{ opacity: "var(--lm-state-disabled-content)" }}>
                         <span className="row gap-5"><Icon name="lock" size="m" />Completar nivel {nivel - 1}</span>
                       </td>
@@ -199,15 +201,7 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
                     <td>{nivel}</td>
                     <td><span className="emph">{x.categoria}</span></td>
                     <td className="num">
-                      {e === "cargada" ? 0 : anadir && (c.unidades ?? 0) > anadir.antes ? (
-                        // Añadir unidades: registros que ya había + los de las unidades nuevas
-                        <span className="row gap-5" style={{ justifyContent: "flex-end" }}>
-                          {(x.huecos * anadir.antes).toLocaleString("es-ES")}
-                          <strong aria-label={`${x.huecos * ((c.unidades ?? 0) - anadir.antes)} registros nuevos`}>
-                            + {(x.huecos * ((c.unidades ?? 0) - anadir.antes)).toLocaleString("es-ES")}
-                          </strong>
-                        </span>
-                      ) : (x.huecos * (c.unidades ?? 0)).toLocaleString("es-ES")}
+                      {e === "cargada" ? 0 : pendientesDe(x.huecos)}
                     </td>
                     <td>
                       <span className="row gap-10">

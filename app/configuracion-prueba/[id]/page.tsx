@@ -240,11 +240,15 @@ export default function AsistentePage() {
 
       {/* (02-12-2026) Estados de prototipo del paso 5: cambian las plantillas de esta configuración (se restablecen con
           «Restablecer datos de ejemplo»). Sin rellenar: se elige el modo. Avanzado: niveles 1 y 2 cargados.
-          Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas. */}
-      {p === 7 && !soloLectura && raiz && (
+          Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas.
+          (02-12-2026) También al añadir unidades, solo con Sin rellenar y Completado (cambian el borrador, no la configuración). */}
+      {p === 7 && (!soloLectura || anadir) && raiz && (
         <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
           <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
-          {([["sin", "Sin rellenar"], ["avanzado", "Avanzado"], ["error", "Con error"], ["completado", "Completado"]] as const).map(([t, txt]) => (
+          {(anadir
+            ? [["sin", "Sin rellenar"], ["completado", "Completado"]] as const
+            : [["sin", "Sin rellenar"], ["avanzado", "Avanzado"], ["error", "Con error"], ["completado", "Completado"]] as const
+          ).map(([t, txt]) => (
             <button key={t} className="lm-chip" aria-pressed={demo5.tipo === t} onClick={() => {
               const cats = categoriasDe(raiz);
               const min = Math.min(...cats.map((x) => x.nivel));
