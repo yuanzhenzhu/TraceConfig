@@ -1,8 +1,6 @@
-import { ModuloPendiente } from "@/components/modulo-pendiente";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Registros · Leadmind Trace" };
-
+// (02-12-2026) Registros abre su primer apartado del menú: Valores de propiedades de categoría
 export default function RegistrosPage() {
-  return <ModuloPendiente nombre="Registros" icon="list"
-    descripcion="El contenido de este módulo está por definir" />;
+  redirect("/registros/valores-propiedades-categoria");
 }

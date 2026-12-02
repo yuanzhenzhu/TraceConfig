@@ -3,11 +3,12 @@
 // (Prueba, 18-11-2026) Cargar valores de propiedades de categoría con plantilla: el mismo asistente de 4 pasos que
 // Cambio de número de serie con plantilla (Ubicación, Descargar, Editar, Subir), con un campo más en Descargar:
 // la propiedad de categoría. La plantilla sale con una fila por activo y propiedad, con su valor actual vacío.
-// Al aceptar se vuelve a Propiedades de categoría con un snackbar. Prototipo: «error» en el nombre del archivo simula errores.
+// Prototipo: «error» en el nombre del archivo simula errores.
+// (02-12-2026) Sacado de Configuración › Propiedades de categoría (era un botón) a su propio apartado del menú de Registros.
+// Al aceptar o cancelar se vuelve al primer paso, en esta misma pantalla.
 
-import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { Banner, Breadcrumb, Button, Field, Icon, IconButton, Spinner, useSnackbar } from "@/components/ds";
+import { Banner, Button, Field, Icon, IconButton, Spinner, useSnackbar } from "@/components/ds";
 import { generarActivos, unidadesDe, type Activo } from "@/lib/activos";
 import { PROPS_CATEGORIA } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -19,7 +20,6 @@ const nombreProp = (id: string) => PROPS_CATEGORIA.find((p) => p.id === id)?.nom
 
 export default function ValoresPropsPlantillaPage() {
   const store = useStore();
-  const router = useRouter();
   const snack = useSnackbar();
   const { cambios } = useCambiosSerie();
   const [paso, setPaso] = useState(0);
@@ -82,19 +82,24 @@ export default function ValoresPropsPlantillaPage() {
     }, 1200);
   };
   const quitarArchivo = () => { setArchivo(null); setEstado("nada"); setCargados([]); };
+  // Vuelve al primer paso, con todo vacío
+  const reiniciar = () => {
+    setPaso(0); setDonde("unidad"); setFlota(""); setUnidad(""); setAlmacen(""); setCat(""); setProp("");
+    setDescargada(false); quitarArchivo(); window.scrollTo({ top: 0 });
+  };
   const aceptar = () => {
     const n = cargados.length;
     snack(`${n} ${n === 1 ? "valor de propiedad cargado" : "valores de propiedades cargados"}`);
-    router.push("/configuracion-prueba/propiedades-categoria");
+    reiniciar();
   };
-  const cancelar = () => router.push("/configuracion-prueba/propiedades-categoria");
+  const cancelar = () => { reiniciar(); snack("Carga cancelada"); };
 
   return (
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Propiedades de categoría", href: "/configuracion-prueba/propiedades-categoria" }, { label: "Con plantilla" }]} />
-          <h1 className="lm-headline-small" style={{ margin: 0 }}>Cargar valores de propiedades de categoría con plantilla</h1>
+          <h1 className="lm-headline-small" style={{ margin: 0 }}>Valores de propiedades de categoría</h1>
+          <span className="muted">Carga con plantilla los valores de las propiedades de categoría de los activos</span>
         </div>
       </div>
 
