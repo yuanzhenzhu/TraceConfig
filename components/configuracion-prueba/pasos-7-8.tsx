@@ -9,7 +9,8 @@
 // - 1366:39051: primero se elige el modo (radios Por unidad / Por categoría, con nº de plantillas y registros) y «Seleccionar modo».
 // - 1262:63122: luego la tabla, con «Completitud» (cargadas/total) y «Modo de subida» arriba. «Cambiar modo» vuelve a elegir
 //   mientras no se haya subido ninguna plantilla. Por categoría: Nivel, Categoría, Registros pendientes, Estado y Acciones.
-//   Sin candados por nivel: las plantillas se siguen pudiendo cargar en cualquier orden (decisión del 18-11-2026).
+//   (02-12-2026) Con candados por nivel, como en el Figma: una categoría se puede subir cuando todas las de los niveles
+//   anteriores están cargadas; si no, la fila sale atenuada con «Completar nivel N-1» y sin acciones. Por unidad no hay candados.
 
 import { useRef, useState } from "react";
 import { Banner, Button, Dialog, Icon, IconButton, Spinner, Tag, useSnackbar } from "../ds";
@@ -170,9 +171,26 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
             <tbody>
               {cats.map((x) => {
                 const e = c.plantillas[x.categoria] ?? "pendiente";
+                const nivel = x.nivel - nivelMin + 1;
+                // Bloqueada mientras quede alguna categoría de un nivel anterior sin cargar
+                const bloqueada = e !== "cargada" && cats.some((y) => y.nivel < x.nivel && c.plantillas[y.categoria] !== "cargada");
+                if (bloqueada) {
+                  return (
+                    <tr key={x.categoria} style={{ color: "var(--lm-sys-on-surface)" }}>
+                      {/* Contenido atenuado al 38 % (estado Disabled) */}
+                      <td style={{ opacity: "var(--lm-state-disabled-content)" }}>{nivel}</td>
+                      <td style={{ opacity: "var(--lm-state-disabled-content)" }}>{x.categoria}</td>
+                      <td className="num" style={{ opacity: "var(--lm-state-disabled-content)" }}>{(x.huecos * (c.unidades ?? 0)).toLocaleString("es-ES")}</td>
+                      <td style={{ opacity: "var(--lm-state-disabled-content)" }}>
+                        <span className="row gap-5"><Icon name="lock" size="m" />Completar nivel {nivel - 1}</span>
+                      </td>
+                      <td className="actions"><span className="sr-only">Sin acciones hasta completar el nivel {nivel - 1}</span></td>
+                    </tr>
+                  );
+                }
                 return (
                   <tr key={x.categoria}>
-                    <td>{x.nivel - nivelMin + 1}</td>
+                    <td>{nivel}</td>
                     <td><span className="emph">{x.categoria}</span></td>
                     <td className="num">
                       {e === "cargada" ? 0 : anadir && (c.unidades ?? 0) > anadir.antes ? (
