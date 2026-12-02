@@ -33,6 +33,8 @@ export default function LineasPage() {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [pagina, setPagina] = useState(0);
   const [porPagina, setPorPagina] = useState(10);
+  // (02-12-2026) Estado de prototipo: listado con paginación o sin paginación (todas las unidades seguidas)
+  const [paginado, setPaginado] = useState(true);
   const [asignando, setAsignando] = useState<Fila[] | null>(null);
 
   // Una fila por unidad (tren) de las configuraciones dadas de alta
@@ -43,7 +45,7 @@ export default function LineasPage() {
 
   const lista = filas.filter((f) => (!fFlota || f.flotaId === fFlota)
     && (soloSinAsignar ? !actual(f) : !fLinea || actual(f)?.lineaId === fLinea));
-  const visibles = lista.slice(pagina * porPagina, (pagina + 1) * porPagina);
+  const visibles = paginado ? lista.slice(pagina * porPagina, (pagina + 1) * porPagina) : lista;
   const ultima = Math.max(0, Math.ceil(lista.length / porPagina) - 1);
   const todasMarcadas = lista.length > 0 && lista.every((f) => sel.has(f.clave));
   const marcar = (clave: string) => setSel((s) => { const n = new Set(s); if (n.has(clave)) n.delete(clave); else n.add(clave); return n; });
@@ -117,7 +119,7 @@ export default function LineasPage() {
                 })}
               </tbody>
             </table>
-            <div className="lm-paginator">
+            {paginado && <div className="lm-paginator">
               <span className="row gap-10">
                 <label htmlFor="al-pp">Elementos por página</label>
                 <select id="al-pp" className="lm-select lm-select--dense" value={porPagina} onChange={(e) => { setPorPagina(Number(e.target.value)); setPagina(0); }}>
@@ -131,12 +133,15 @@ export default function LineasPage() {
                 <IconButton icon="chevron_right" label="Página siguiente" disabled={pagina >= ultima} onClick={() => setPagina((p) => p + 1)} />
                 <IconButton icon="last_page" label="Última página" disabled={pagina >= ultima} onClick={() => setPagina(ultima)} />
               </span>
-            </div>
+            </div>}
           </>
         )}
       </section>
 
       <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
+        <span className="lm-label-medium">PROTOTIPO · Ver listado:</span>
+        <button className="lm-chip" aria-pressed={paginado} onClick={() => { setPaginado(true); setPagina(0); }}>Con paginación</button>
+        <button className="lm-chip" aria-pressed={!paginado} onClick={() => setPaginado(false)}>Sin paginación</button>
         <span className="grow" />
         <Button variant="text" icon="restart_alt" onClick={() => { restablecer(); snack("Asignaciones de línea restablecidas"); }}>Restablecer asignaciones</Button>
       </footer>
