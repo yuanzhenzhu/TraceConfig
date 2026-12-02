@@ -1,12 +1,11 @@
 "use client";
 
 // HU-39 y HU-43: catálogo de estructuras del cliente.
-// (Prueba, 18-11-2026) Arriba, panel plegable «Flotas sin estructura (N)» si hay flotas creadas sin estructura
-// (Figma Main-Trace 1142:56049 plegado, 1129:13262 desplegado), con la acción Asignar estructura en cada una.
+// (02-12-2026) Ya sin el panel «Flotas sin estructura»: se asigna desde Configuraciones de flota.
 
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
-import { Banner, Button, Dialog, Field, Icon, IconButton, InfoTooltip, Loading, useSnackbar } from "@/components/ds";
+import { Banner, Button, Dialog, Field, IconButton, InfoTooltip, Loading, useSnackbar } from "@/components/ds";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { MenuSubmenu } from "@/components/configuracion-prueba/menu-submenu";
 import type { Configuracion, Estructura } from "@/lib/model";
@@ -26,8 +25,6 @@ export default function EstructurasPage() {
   const [editando, setEditando] = useState<Estructura | null>(null);
   // Modificar › Estructura con alguna configuración en 2/3: aviso
   const [bloqueada, setBloqueada] = useState<{ est: Estructura; pendientes: Configuracion[] } | null>(null);
-  const [verSinEstructura, setVerSinEstructura] = useState(false);
-  const sinEstructura = store.flotas.filter((f) => !store.configs.some((c) => c.flotaId === f.id && c.guardada));
 
   const estructuras = demo === "vacio" ? [] : store.estructuras;
   // (30-11-2026) Sin buscador: se listan todas las estructuras
@@ -45,38 +42,7 @@ export default function EstructurasPage() {
         </div>
       </div>
 
-      {store.listo && demo === "normal" && sinEstructura.length > 0 && (
-        <section className="lm-surface lm-surface--p16" style={{ marginBottom: "var(--lm-space-20)" }}>
-          <button type="button" className="row gap-10" aria-expanded={verSinEstructura} aria-controls="flotas-sin-estructura"
-            onClick={() => setVerSinEstructura((v) => !v)}
-            style={{ width: "100%", background: "transparent", border: 0, padding: "var(--lm-space-5) 0", cursor: "pointer", color: "inherit", textAlign: "left" }}>
-            <span className="lm-title-small grow">Flotas sin estructura ({sinEstructura.length})</span>
-            <Icon name={verSinEstructura ? "expand_less" : "expand_more"} />
-          </button>
-          {verSinEstructura && (
-            // (30-11-2026) Sin columnas: solo el nombre de la flota y la acción «Asignar estructura y unidades»
-            <table id="flotas-sin-estructura" className="lm-table" style={{ marginTop: "var(--lm-space-15)" }}>
-              <caption className="sr-only">Flotas sin estructura</caption>
-              <tbody>
-                {sinEstructura.map((f) => (
-                  <tr key={f.id}>
-                    <td>
-                      <span className="row gap-5">
-                        <span className="emph">{f.nombre}</span>
-                        {f.descripcion && <InfoTooltip text={f.descripcion} label={`Descripción de ${f.nombre}`} />}
-                      </span>
-                    </td>
-                    <td className="actions">
-                      <Button variant="outlined" small onClick={() => router.push(`/configuracion-prueba/asignar/${f.id}`)}>Asignar estructura y unidades</Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
-      )}
-
+      {/* (02-12-2026) Sin el acceso rápido «Flotas sin estructura» */}
       <section className="lm-surface lm-surface--p16">
         {!store.listo || demo === "cargando" ? <Loading text="Cargando estructuras" /> : demo === "error" ? (
           <Banner type="error" title="No se han podido cargar las estructuras"
