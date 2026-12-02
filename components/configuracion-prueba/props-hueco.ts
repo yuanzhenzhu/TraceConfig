@@ -10,6 +10,16 @@ export function huecosConPropiedades(est: Estructura) {
   return n;
 }
 
+/** (02-12-2026) Huecos con valor: los que tienen valor en todas las propiedades que les define la estructura. */
+export function huecosConValor(est: Estructura, valores: PropsHueco | undefined) {
+  let n = 0;
+  recorrer(est.raiz, (h) => {
+    const props = Object.keys(est.propsHueco?.[h.id] ?? {});
+    if (props.length && props.every((p) => (valores?.[h.id]?.[p] ?? "").trim())) n++;
+  });
+  return n;
+}
+
 /** Valores (hueco y propiedad) que define la estructura y cuántos tienen valor en la configuración. */
 export function valoresRellenos(est: Estructura, valores: PropsHueco | undefined) {
   let total = 0, rellenos = 0;

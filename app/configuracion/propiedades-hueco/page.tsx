@@ -9,8 +9,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
-import { configsCon, huecosConPropiedades, valoresRellenos } from "@/components/configuracion-prueba/props-hueco";
-import { contarHuecos } from "@/lib/model";
+import { configsCon, huecosConPropiedades, huecosConValor } from "@/components/configuracion-prueba/props-hueco";
 import { useStore } from "@/lib/store";
 import { Paginada } from "@/components/configuracion-prueba/paginador";
 import { Vacio } from "@/components/configuracion-prueba/vacio";
@@ -72,22 +71,22 @@ export default function PropiedadesHuecoPage() {
           ) : (
             <Paginada lista={configs}>{(pag) => (
 <table className="lm-table">
-              <thead><tr><th>Flota</th><th>Estructura</th><th className="num">Huecos con propiedades</th><th>Valores</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
+              <thead><tr><th>Flota</th><th>Estructura</th><th className="num">Huecos con valor</th><th>Valores</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
               <tbody>
                 {pag.map((c) => {
                   const est = store.estructura(c.estructuraId)!;
                   const nH = huecosConPropiedades(est);
-                  const { total, rellenos } = valoresRellenos(est, c.valoresHueco);
+                  // (02-12-2026) Huecos con valor / huecos con propiedades, y solo dos etiquetas: Incompleto y Completo
+                  const conValor = huecosConValor(est, c.valoresHueco);
                   return (
                     <tr key={c.id}>
                       <td className="emph">{flotaDe(c.flotaId)}</td>
                       <td>{est.nombre}</td>
-                      <td className="num">{nH}/{contarHuecos(est.raiz)}</td>
+                      <td className="num">{nH === 0 ? "—" : `${conValor}/${nH}`}</td>
                       <td>
                         {nH === 0 ? <span className="muted">Sin propiedades de hueco</span>
-                          : rellenos === 0 ? <Tag tone="attention">Sin valores</Tag>
-                          : rellenos < total ? <Tag tone="attention" num={rellenos}>{`de ${total} con valor`}</Tag>
-                          : <Tag tone="success">Completos ({total})</Tag>}
+                          : conValor < nH ? <Tag tone="attention">Incompleto</Tag>
+                          : <Tag tone="success">Completo</Tag>}
                       </td>
                       <td className="actions">
                         {/* Sin propiedades de hueco: sin acción (se definen en la pestaña Definición por estructura) */}
