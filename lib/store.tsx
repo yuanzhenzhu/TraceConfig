@@ -27,8 +27,9 @@ function base(flotaId: string, extra: Partial<Configuracion>): Configuracion {
 const flota = (f: Flota): Flota => f;
 
 /** «prueba»: copia de los datos solo para la Prueba de Configuración (ver el final de semilla).
- *  (02-12-2026) «limpia»: Configuración (icono de rueda), copia de la prueba sin ningún dato de configuración:
- *  mismas flotas, estructuras, propiedades, almacenes y líneas, pero sin configuraciones ni cálculos de media. */
+ *  (02-12-2026) «limpia»: Configuración (icono de rueda), copia de la prueba sin nada configurado: sin flotas,
+ *  estructuras (ni propiedades de hueco), propiedades de categoría asignadas, configuraciones ni cálculos de media.
+ *  Se mantienen los almacenes y el catálogo de categorías, propiedades y líneas del Excel. */
 export type Variante = "prueba" | "limpia";
 
 function semilla(variante?: Variante): Estado {
@@ -105,7 +106,7 @@ function semilla(variante?: Variante): Estado {
   mediaFlota("Tranvía Norte", [{ driver: "km", forma: "flota", periodo: 90 }]);
   if (LINEAS[0]) media[claveMedia("linea", LINEAS[0].id)] = [{ driver: "km", forma: "linea", periodo: 180 }, { driver: "horas", forma: "linea-categoria-posicion", periodo: 180, categoria: cat("Rueda") }];
 
-  if (variante === "limpia") return { flotas, configs: [], estructuras, propsCategoria: structuredClone(PROPS_POR_CATEGORIA), almacenes: structuredClone(ALMACENES), media: {} };
+  if (variante === "limpia") return { flotas: [], configs: [], estructuras: [], propsCategoria: {}, almacenes: structuredClone(ALMACENES), media: {} };
   return { flotas, configs, estructuras, propsCategoria: structuredClone(PROPS_POR_CATEGORIA), almacenes: structuredClone(ALMACENES), media };
 }
 
@@ -150,7 +151,7 @@ export const useStore = () => {
 /** variante «prueba»: estado aparte (otra clave de localStorage) para la Prueba de Configuración. Sin variante, como siempre. */
 export function StoreProvider({ children, variante }: { children: ReactNode; variante?: Variante }) {
   // -v2: Cercanías Sur pasa de la Estructura 3 a la 1 (se descarta la copia guardada anterior)
-  const clave = variante ? `${CLAVE}-${variante}-v2` : CLAVE;
+  const clave = variante ? `${CLAVE}-${variante}-${variante === "limpia" ? "v3" : "v2"}` : CLAVE;
   const [estado, setEstado] = useState<Estado>({ flotas: [], configs: [], estructuras: [], propsCategoria: {}, almacenes: [], media: {} });
   const [listo, setListo] = useState(false);
 
