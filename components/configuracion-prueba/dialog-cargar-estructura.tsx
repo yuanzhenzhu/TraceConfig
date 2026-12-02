@@ -2,7 +2,7 @@
 
 // (Prueba, 30-11-2026) «Cargar estructura existente», según el Figma Main Trace:
 // - 1128:53488 sin elegir: selector «Estructura» y, debajo, «Selecciona una estructura» (estado vacío solo con texto).
-// - 1129:9899 elegida: texto «Se creará una copia editable…», selector, casilla «Copiar nombre como punto de partida»
+// - 1129:9899 elegida: texto «Se creará una copia editable…», selector, casilla «Copiar nombre de la estructura»
 //   y la vista previa del árbol con scroll.
 // dialog-2 grande (864 px) con botón de cerrar en la cabecera; Cancelar (outlined) y la acción (filled).
 
@@ -49,7 +49,7 @@ export function DialogCargarEstructura({ estructuras, onUsar, onClose }: {
             </select>
             {est && (
               <label className="lm-check">
-                <input type="checkbox" checked={copiarNombre} onChange={(e) => setCopiarNombre(e.target.checked)} />Copiar nombre como punto de partida
+                <input type="checkbox" checked={copiarNombre} onChange={(e) => setCopiarNombre(e.target.checked)} />Copiar nombre de la estructura
               </label>
             )}
           </div>
