@@ -137,7 +137,6 @@ export default function LineasPage() {
       </section>
 
       <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
-        <span className="lm-label-medium">PROTOTIPO · Las líneas iniciales de cada unidad son ficticias; una de cada cuatro empieza sin asignar.</span>
         <span className="grow" />
         <Button variant="text" icon="restart_alt" onClick={() => { restablecer(); snack("Asignaciones de línea restablecidas"); }}>Restablecer asignaciones</Button>
       </footer>
