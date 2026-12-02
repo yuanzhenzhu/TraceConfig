@@ -56,7 +56,6 @@ export default function ValoresHuecoPage() {
             <h1 className="lm-headline-small" style={{ margin: 0 }}>{flota.nombre} · {est.nombre}</h1>
             {hayDef && (rellenos === total ? <Tag tone="success">Completos</Tag> : <Tag tone="attention">{rellenos} de {total} con valor</Tag>)}
           </span>
-          <span className="muted">Valores de propiedades de hueco de esta flota. Las propiedades de cada hueco las define {est.nombre}.</span>
         </div>
       </div>
 

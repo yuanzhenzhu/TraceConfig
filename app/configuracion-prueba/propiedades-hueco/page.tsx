@@ -42,7 +42,6 @@ export default function PropiedadesHuecoPage() {
       <div className="lm-header">
         <div className="lm-header__titles">
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Propiedades de hueco</h1>
-          <span className="muted">Cada estructura define qué propiedades tiene cada hueco (por ejemplo, el lado de una rueda). Sus valores son de cada flota.</span>
         </div>
       </div>
 
