@@ -4,6 +4,7 @@
 // - Vista por unidad: Flota, Unidad, Estructura y % de rellenado. Al pinchar una unidad se ven las categorías con
 //   huecos vacíos en ella, y en cada una se descarga la plantilla y se sube.
 // - Vista por categoría: Categoría, Flota y % de rellenado, con descargar y subir directamente en la fila.
+// (02-12-2026) Las dos vistas con matPaginator: 25 elementos por página por defecto (10, 25 o 50), como en Líneas.
 // Los huecos vacíos salen solo de una estructura modificada (ficticios, ver recepcion.ts); los de montajes o desmontajes no aparecen.
 
 import { useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 type Vista = "unidad" | "categoria";
 const CLAVE_VISTA = "lm-prueba-recepcion-vista";
+const POR_PAGINA = [10, 25, 50];
 
 export default function RecepcionUnidadPage() {
   const store = useStore();
@@ -39,6 +41,10 @@ export default function RecepcionUnidadPage() {
     try { sessionStorage.setItem(CLAVE_VISTA, JSON.stringify({ vista, flota: fFlota })); } catch { /* solo en esta vista */ }
   }, [vista, fFlota, leido]);
   const [subiendo, setSubiendo] = useState<FilaCategoria | null>(null);
+  const [pagina, setPagina] = useState(0);
+  const [porPagina, setPorPagina] = useState(25);
+  // Al cambiar de pestaña o de flota se vuelve a la primera página
+  useEffect(() => { setPagina(0); }, [vista, fFlota]);
 
   const huecos = useMemo(() => huecosPendientes(store.configs, store.estructuras, store.propsCategoria), [store.configs, store.estructuras, store.propsCategoria]);
   const unidades = porUnidad(huecos, recibidos, store.configs, store.estructuras)
@@ -47,6 +53,9 @@ export default function RecepcionUnidadPage() {
   const categorias = porCategoria(huecos, recibidos, store.configs, store.estructuras)
     .filter((x) => !fFlota || x.flotaId === fFlota)
     .sort((a, b) => porcentaje(a.total, a.pendientes.length) - porcentaje(b.total, b.pendientes.length));
+  const total = vista === "unidad" ? unidades.length : categorias.length;
+  const ultima = Math.max(0, Math.ceil(total / porPagina) - 1);
+  const trozo = <T,>(l: T[]) => l.slice(pagina * porPagina, (pagina + 1) * porPagina);
   const nombreFlota = (id: string) => store.flotas.find((f) => f.id === id)?.nombre ?? "";
   const flotas = store.flotas.filter((f) => huecos.some((h) => h.flotaId === f.id));
 
@@ -80,7 +89,7 @@ export default function RecepcionUnidadPage() {
           <table className="lm-table">
             <thead><tr><th>Flota</th><th>Unidad</th><th>Estructura</th><th>Rellenado</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
             <tbody>
-              {unidades.map((u) => (
+              {trozo(unidades).map((u) => (
                 <tr key={`${u.configId}|${u.unidad}`} style={{ cursor: "pointer" }} onClick={() => router.push(`/configuracion-prueba/recepcion-unidad/${u.configId}/${u.unidad}`)}>
                   <td>{nombreFlota(u.flotaId)}</td>
                   <td className="emph">{u.unidad}</td>
@@ -97,7 +106,7 @@ export default function RecepcionUnidadPage() {
           <table className="lm-table">
             <thead><tr><th>Categoría</th><th>Flota</th><th>Rellenado</th><th className="actions">Acciones</th></tr></thead>
             <tbody>
-              {categorias.map((x) => (
+              {trozo(categorias).map((x) => (
                 <tr key={`${x.categoria}|${x.flotaId}`}>
                   <td className="emph">{x.categoria}</td>
                   <td>{nombreFlota(x.flotaId)}</td>
@@ -115,6 +124,23 @@ export default function RecepcionUnidadPage() {
               ))}
             </tbody>
           </table>
+        )}
+        {store.listo && huecos.length > 0 && total > 0 && (
+          <div className="lm-paginator">
+            <span className="row gap-10">
+              <label htmlFor="ru-pp">Elementos por página</label>
+              <select id="ru-pp" className="lm-select lm-select--dense" value={porPagina} onChange={(e) => { setPorPagina(Number(e.target.value)); setPagina(0); }}>
+                {POR_PAGINA.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </span>
+            <span>{pagina * porPagina + 1} - {Math.min((pagina + 1) * porPagina, total)} de {total}</span>
+            <span className="row">
+              <IconButton icon="first_page" label="Primera página" disabled={pagina === 0} onClick={() => setPagina(0)} />
+              <IconButton icon="chevron_left" label="Página anterior" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)} />
+              <IconButton icon="chevron_right" label="Página siguiente" disabled={pagina >= ultima} onClick={() => setPagina((p) => p + 1)} />
+              <IconButton icon="last_page" label="Última página" disabled={pagina >= ultima} onClick={() => setPagina(ultima)} />
+            </span>
+          </div>
         )}
       </section>
 
