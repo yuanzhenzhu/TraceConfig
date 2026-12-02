@@ -8,7 +8,7 @@
 // - Propiedades de hueco: dependen de los huecos de la estructura.
 
 import { useMemo, useState } from "react";
-import { Button, ButtonToggle, EmptyState, Field, SearchInput, Tag } from "../ds";
+import { Button, ButtonToggle, Dialog, EmptyState, Field, SearchInput, Tag, useSnackbar } from "../ds";
 import { ArbolFilas } from "./arbol";
 import { PROPS_CATEGORIA, PROPS_HUECO, categoriasDe, recorrer, rutaDe, type Nodo, type PropiedadesConfig, type PropsHueco } from "@/lib/model";
 import { Vacio } from "./vacio";
@@ -115,10 +115,14 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
 export function MatrizPropsHueco({ raiz, valor, onChange, soloLectura }: {
   raiz: Nodo; valor: PropsHueco; onChange: (v: PropsHueco) => void; soloLectura?: boolean;
 }) {
+  // (02-12-2026) Según el Figma Main Trace 1193:58447: filtros «Todas / Asignadas» y «Buscar propiedad»; al editar,
+  // botón tonal «Asignación rápida» que abre un pop up (1136:57447) con Propiedad, Categoría y Marcar / Desmarcar.
   const cats = categoriasDe(raiz);
-  const [prop, setProp] = useState(PROPS_HUECO[0].id);
-  const [cat, setCat] = useState(cats.find((x) => x.nivel > 1)?.categoria ?? cats[0]?.categoria ?? "");
-  const [soloConProps, setSoloConProps] = useState(false);
+  const [ver, setVer] = useState<"todas" | "asignadas">("todas");
+  const [buscar, setBuscar] = useState("");
+  const [rapida, setRapida] = useState(false);
+  const q = buscar.trim().toLowerCase();
+  const props = PROPS_HUECO.filter((p) => !q || p.nombre.toLowerCase().includes(q));
   const tiene = (id: string, p: string) => valor[id]?.[p] !== undefined;
 
   const poner = (ids: string[], p: string, on: boolean) => {
@@ -136,41 +140,33 @@ export function MatrizPropsHueco({ raiz, valor, onChange, soloLectura }: {
 
   return (
     <div className="stack gap-20">
-      {/* Atajo por categoría */}
-      {!soloLectura && (
-        <div className="row gap-10 wrap" style={{ alignItems: "flex-end" }}>
-          <Field label="Propiedad" htmlFor="mp-prop" style={{ width: 220 }}>
-            <select id="mp-prop" className="lm-select lm-select--dense" value={prop} onChange={(e) => setProp(e.target.value)}>
-              {PROPS_HUECO.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-            </select>
-          </Field>
-          <Field label="Categoría" htmlFor="mp-cat" style={{ width: 240 }}>
-            <select id="mp-cat" className="lm-select lm-select--dense" value={cat} onChange={(e) => setCat(e.target.value)}>
-              {cats.map((x) => <option key={x.categoria} value={x.categoria}>{x.categoria} ({x.huecos})</option>)}
-            </select>
-          </Field>
-          <Button variant="outlined" icon="add" onClick={() => poner(deCategoria(cat), prop, true)}>Asignar a todos</Button>
-          <Button variant="text" icon="remove" onClick={() => poner(deCategoria(cat), prop, false)}>Quitar a todos</Button>
-          <span className="grow" />
-          <label className="lm-check"><input type="checkbox" checked={soloConProps} onChange={(e) => setSoloConProps(e.target.checked)} />Ver solo huecos con propiedades</label>
-        </div>
-      )}
+      <div className="row gap-10 wrap">
+        <ButtonToggle label="Huecos que se muestran" value={ver} onChange={setVer}
+          options={[{ value: "todas", label: "Todas" }, { value: "asignadas", label: "Asignadas" }]} />
+        <SearchInput value={buscar} onChange={setBuscar} placeholder="Buscar propiedad" label="Buscar propiedad" />
+        <span className="grow" />
+        {!soloLectura && <Button variant="tonal" onClick={() => setRapida(true)}>Asignación rápida</Button>}
+      </div>
 
       {/* Matriz */}
+      {props.length === 0 ? (
+        <EmptyState icon="search_off" title="No hay resultados" text="Ninguna propiedad coincide con la búsqueda"
+          action={<Button variant="outlined" onClick={() => setBuscar("")}>Restablecer búsqueda</Button>} />
+      ) : (
       <div className="lm-card" style={{ overflowX: "auto" }}>
-        <div style={{ minWidth: 300 + COL * PROPS_HUECO.length }}>
+        <div style={{ minWidth: 300 + COL * props.length }}>
           <div className="row gap-10" style={{ minHeight: "var(--lm-space-50)", borderBottom: "1px solid var(--lm-sys-outline-variant)" }}>
             <span className="lm-label-medium grow" style={{ paddingLeft: "var(--lm-space-50)" }}>ESTRUCTURA DE LA UNIDAD</span>
-            {PROPS_HUECO.map((p) => (
+            {props.map((p) => (
               <span key={p.id} className="lm-label-small" title={p.nombre} style={{ width: COL, flex: "none", boxSizing: "border-box", textAlign: "center", overflowWrap: "anywhere", padding: "0 var(--lm-space-5)" }}>{p.nombre}</span>
             ))}
           </div>
-          <ArbolFilas raiz={raiz} abiertosIni={3} filtro={soloConProps ? (n) => Object.keys(valor[n.id] ?? {}).length > 0 : undefined} render={(n) => (
+          <ArbolFilas raiz={raiz} abiertosIni={3} filtro={ver === "asignadas" ? (n) => Object.keys(valor[n.id] ?? {}).length > 0 : undefined} render={(n) => (
             <>
               <span className="row gap-10 grow" style={{ whiteSpace: "nowrap", minWidth: 0 }}>
                 <span style={{ fontWeight: n.hijos.length ? 500 : 400 }}>{n.nombre}</span>
               </span>
-              {PROPS_HUECO.map((p) => (
+              {props.map((p) => (
                 <span key={p.id} style={{ width: COL, flex: "none", display: "flex", justifyContent: "center" }}>
                   <input type="checkbox" style={{ width: 18, height: 18, accentColor: "var(--lm-sys-primary)" }} disabled={soloLectura}
                     aria-label={`${p.nombre} en ${n.nombre}`} checked={tiene(n.id, p.id)} onChange={(e) => poner([n.id], p.id, e.target.checked)} />
@@ -180,7 +176,55 @@ export function MatrizPropsHueco({ raiz, valor, onChange, soloLectura }: {
           )} />
         </div>
       </div>
+      )}
+      {rapida && (
+        <DialogAsignacionRapida cats={cats} onClose={() => setRapida(false)}
+          onAplicar={(p, c, marcar) => { poner(deCategoria(c), p, marcar); setRapida(false); }} />
+      )}
     </div>
+  );
+}
+
+/** Pop up «Asignación rápida» (Figma 1136:57447): marca o desmarca una propiedad en todos los huecos de una categoría. */
+function DialogAsignacionRapida({ cats, onClose, onAplicar }: {
+  cats: { categoria: string; huecos: number }[]; onClose: () => void; onAplicar: (prop: string, cat: string, marcar: boolean) => void;
+}) {
+  const snack = useSnackbar();
+  const [prop, setProp] = useState("");
+  const [cat, setCat] = useState("");
+  const [accion, setAccion] = useState<"marcar" | "desmarcar">("marcar");
+  const marcar = accion === "marcar";
+  const aplicar = () => {
+    const nombre = PROPS_HUECO.find((p) => p.id === prop)?.nombre ?? prop;
+    const n = cats.find((x) => x.categoria === cat)?.huecos ?? 0;
+    onAplicar(prop, cat, marcar);
+    snack(`${nombre} ${marcar ? "marcada" : "desmarcada"} en ${n} ${n === 1 ? "hueco" : "huecos"} de ${cat}`);
+  };
+  return (
+    <Dialog title="Asignación rápida" onClose={onClose}
+      footer={<>
+        <Button variant="outlined" onClick={onClose}>Cancelar</Button>
+        <Button disabled={!prop || !cat} onClick={aplicar}>{marcar ? "Asignar" : "Desmarcar"}</Button>
+      </>}>
+      <div className="stack gap-20">
+        <Field label="Propiedad" htmlFor="ar-prop">
+          <select id="ar-prop" className="lm-select" value={prop} onChange={(e) => setProp(e.target.value)}>
+            <option value="" disabled>Selecciona una propiedad</option>
+            {PROPS_HUECO.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+          </select>
+        </Field>
+        <Field label="Categoría" htmlFor="ar-cat">
+          <select id="ar-cat" className="lm-select" value={cat} onChange={(e) => setCat(e.target.value)}>
+            <option value="" disabled>Selecciona una categoría</option>
+            {cats.map((x) => <option key={x.categoria} value={x.categoria}>{x.categoria} ({x.huecos} {x.huecos === 1 ? "hueco" : "huecos"})</option>)}
+          </select>
+        </Field>
+        <div className="row gap-20" role="radiogroup" aria-label="Acción">
+          <label className="lm-radio"><input type="radio" name="ar-accion" checked={marcar} onChange={() => setAccion("marcar")} />Marcar</label>
+          <label className="lm-radio"><input type="radio" name="ar-accion" checked={!marcar} onChange={() => setAccion("desmarcar")} />Desmarcar</label>
+        </div>
+      </div>
+    </Dialog>
   );
 }
 
