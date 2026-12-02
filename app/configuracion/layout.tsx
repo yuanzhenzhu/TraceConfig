@@ -1,19 +1,42 @@
 "use client";
 
-// Módulo Configuración: navlist lateral con sus apartados.
+// (02-12-2026) Configuración (icono de rueda): copia de la Prueba de Configuración (app/configuracion-prueba, icono de timbre)
+// sin ningún dato de configuración (StoreProvider variante «limpia») y sin estados de prototipo, salvo los del paso Plantillas.
+// Sustituye a la Configuración anterior (en el historial de Git). Navlist lateral con sus apartados.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ds";
+import { StoreProvider } from "@/lib/store";
+import { ModoProvider } from "@/components/configuracion-prueba/modo";
 
-const APARTADOS = [
-  { href: "/configuracion", label: "Flotas y configuraciones", icon: "train", activo: (p: string) => p === "/configuracion" || (/^\/configuracion\/cfg/.test(p)) },
-  { href: "/configuracion/estructuras", label: "Estructura y propiedades de hueco", icon: "table_rows", activo: (p: string) => p.startsWith("/configuracion/estructuras") },
-  { href: "/configuracion/drivers", label: "Drivers", icon: "timelapse", activo: (p: string) => p.startsWith("/configuracion/drivers") },
-  { href: "/configuracion/propiedades-categoria", label: "Propiedades de categoría", icon: "list", activo: (p: string) => p.startsWith("/configuracion/propiedades-categoria") },
-  { href: "/configuracion/cambio-numero-serie", label: "Cambio de número de serie", icon: "swap_vert", activo: (p: string) => p.startsWith("/configuracion/cambio-numero-serie") },
-  { href: "/configuracion/almacenes", label: "Almacenes", icon: "domain", activo: (p: string) => p.startsWith("/configuracion/almacenes") },
+// (Prueba, 27-11-2026) Menú lateral según el diseño del usuario.
+// (30-11-2026) Ajustado al Figma «Main Trace» (nodo 1123:6910):
+// - «Configuración de flotas» con sus apartados debajo, sin icono y con sangría de 48 px:
+//   Estructuras, Drivers, Propiedades de categoría, Propiedades de hueco y Nº de serie.
+// - Líneas, Almacenes y Recepción en unidad, con icono y seguidos (sin separación).
+// - Elementos de 44 px, texto body/large, sin hueco entre ellos; 24 px entre el título y la lista.
+// Iconos: el Figma usa polyline, garage y compare_arrows, que no están en la lista del sistema (§7):
+// se usan los más cercanos de la lista: share, domain y swap_vert.
+type Apartado = { href: string; label: string; icon?: string; sub?: boolean; activo: (p: string) => boolean };
+const empieza = (r: string) => (p: string) => p.startsWith(`/configuracion/${r}`);
+const APARTADOS: Apartado[] = [
+  { href: "/configuracion", label: "Configuración de flotas", icon: "train", activo: (p) => p === "/configuracion" || /^\/configuracion\/(cfg|asignar)/.test(p) },
+  { href: "/configuracion/estructuras", label: "Estructuras", sub: true, activo: empieza("estructuras") },
+  { href: "/configuracion/drivers", label: "Drivers", sub: true, activo: empieza("drivers") },
+  { href: "/configuracion/propiedades-categoria", label: "Propiedades de categoría", sub: true, activo: empieza("propiedades-categoria") },
+  { href: "/configuracion/propiedades-hueco", label: "Propiedades de hueco", sub: true, activo: empieza("propiedades-hueco") },
+  { href: "/configuracion/cambio-numero-serie", label: "Nº de serie", sub: true, activo: empieza("cambio-numero-serie") },
+  { href: "/configuracion/asignacion-linea", label: "Líneas", icon: "share", activo: empieza("asignacion-linea") },
+  { href: "/configuracion/almacenes", label: "Almacenes", icon: "domain", activo: empieza("almacenes") },
+  { href: "/configuracion/recepcion-unidad", label: "Recepción en unidad", icon: "swap_vert", activo: empieza("recepcion-unidad") },
 ];
+
+// Medidas del Figma con tokens: 44 px de alto (40 + 4), 16 px a los lados y 48 px de sangría en los apartados
+const ITEM: React.CSSProperties = {
+  height: "calc(var(--lm-space-50) + var(--lm-space-5))", gap: "var(--lm-space-10)",
+  color: "var(--lm-sys-on-secondary-container)", fontWeight: 400,
+};
 
 export default function ConfiguracionLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -21,19 +44,21 @@ export default function ConfiguracionLayout({ children }: { children: React.Reac
     <div className="lm-shell">
       <aside className="lm-sidenav" aria-label="Apartados de Configuración">
         <span className="lm-title-large" style={{ padding: "0 var(--lm-space-20)" }}>Configuración</span>
-        <nav className="stack gap-5">
+        <nav className="stack" style={{ marginTop: "var(--lm-space-10)" }}>
           {APARTADOS.map((a) => {
             const on = a.activo(path);
             return (
-              <Link key={a.href} href={a.href} className="lm-navlist-item" aria-current={on ? "page" : undefined}>
-                <Icon name={a.icon} filled={on} />
+              <Link key={a.href} href={a.href} className="lm-navlist-item lm-body-large" aria-current={on ? "page" : undefined}
+                style={a.sub ? { ...ITEM, paddingLeft: "var(--lm-space-55)" } : ITEM}>
+                {a.icon && <Icon name={a.icon} filled={on} />}
                 {a.label}
               </Link>
             );
           })}
         </nav>
       </aside>
-      <div className="lm-shell__body">{children}</div>
+      {/* (30-11-2026) La prueba tiene su propia copia de los datos (Tranvía Norte en 1/3 y Cercanías Sur en 2/3) */}
+      <div className="lm-shell__body"><StoreProvider variante="limpia"><ModoProvider base="/configuracion" demos={false}>{children}</ModoProvider></StoreProvider></div>
     </div>
   );
 }

@@ -7,11 +7,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Breadcrumb, Button, ButtonToggle, Dialog, EmptyState, Field, Icon, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
-import { cuentaDrivers } from "@/components/drivers";
-import { DialogMedia, mismoCalculo, nombreDriver, nombreForma, type FilaMedia } from "@/components/media";
+import { Button, ButtonToggle, Dialog, EmptyState, Field, Icon, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
+import { cuentaDrivers } from "@/components/configuracion-prueba/drivers";
+import { DialogMedia, mismoCalculo, nombreDriver, nombreForma, type FilaMedia } from "@/components/configuracion-prueba/media";
 import { DRIVERS, LINEAS, PERIODO_MEDIA, claveMedia, driversEfectivos, type DriverId, type FormaMedia, type NivelMedia } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
+import { Paginada } from "@/components/configuracion-prueba/paginador";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 export default function DriversPage() {
   const store = useStore();
@@ -31,7 +34,6 @@ export default function DriversPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion" }, { label: "Drivers" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Drivers</h1>
         </div>
       </div>
@@ -61,22 +63,22 @@ export default function DriversPage() {
         </div>
 
         {!store.listo ? <Loading text="Cargando drivers" /> : store.configs.filter((c) => c.guardada && c.estructuraId).length === 0 ? (
-          <EmptyState icon="timelapse" title="Todavía no hay configuraciones con estructura"
-            text="Los drivers se marcan en cada configuración, después de elegir su estructura"
-            action={<Button variant="outlined" onClick={() => router.push("/configuracion")}>Ir a Flotas y configuraciones</Button>} />
+          <Vacio title="Todavía no hay configuraciones con estructura"
+            text="Los drivers se marcan en cada configuración, después de elegir su estructura" />
         ) : lista.length === 0 ? (
           <EmptyState icon="search_off" title="No hay resultados" text="Ninguna configuración coincide con los filtros"
             action={<Button variant="outlined" onClick={limpiar}>Restablecer filtros</Button>} />
         ) : (
-          <table className="lm-table">
+          <Paginada lista={lista}>{(pag) => (
+<table className="lm-table">
             <thead>
               <tr>
-                <th>Flota</th><th>Configuración</th><th>Estructura</th><th>Drivers</th>
-                <th>Estado</th><th className="actions"><span className="sr-only">Acciones</span></th>
+                <th>Flota</th><th>Estructura</th><th>Drivers</th>
+                <th>Configuración</th><th className="actions"><span className="sr-only">Acciones</span></th>
               </tr>
             </thead>
             <tbody>
-              {lista.map((c) => {
+              {pag.map((c) => {
                 const f = store.flotas.find((x) => x.id === c.flotaId);
                 const est = store.estructura(c.estructuraId)!;
                 // Solo qué drivers tiene (kilometraje, ciclos, horas)
@@ -85,12 +87,11 @@ export default function DriversPage() {
                 return (
                   <tr key={c.id}>
                     <td className="emph">{f?.nombre}</td>
-                    <td>{c.unica ? <span className="muted">Única</span> : c.nombre}</td>
                     <td>{est.nombre}</td>
                     <td>{tiene.length ? tiene.join(", ") : <span className="muted">Sin drivers</span>}</td>
-                    <td>{c.estado === "activa" ? <Tag tone="success">Activa</Tag> : <Tag tone="attention">En configuración</Tag>}</td>
+                    <td>{c.estado === "activa" ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>}</td>
                     <td className="actions">
-                      <Menu label={`Acciones de ${store.etiqueta(c)}`} items={[
+                      <Menu label={`Acciones de ${etiquetaCfg(store, c)}`} items={[
                         { label: "Modificar", icon: "edit", onSelect: () => router.push(`/configuracion/drivers/${c.id}`) },
                       ]} />
                     </td>
@@ -99,6 +100,7 @@ export default function DriversPage() {
               })}
             </tbody>
           </table>
+)}</Paginada>
         )}
       </section>
       </>}
@@ -150,25 +152,25 @@ function PestanaMedia() {
   return (
     <section className="lm-surface lm-surface--p16 stack gap-15">
       <div className="row gap-15 wrap">
-        <span className="muted grow">De qué drivers se calcula la media y cómo, para cada flota o línea. Es opcional.</span>
+        <span className="muted grow">De qué drivers se calcula la media y cómo, para cada flota o línea.</span>
         <ButtonToggle label="Cálculos que se muestran" value={filtro} onChange={setFiltro}
           options={[{ value: "todos", label: `Todos (${filas.length})` }, { value: "flota", label: `Por flota (${filas.filter((f) => f.nivel === "flota").length})` }, { value: "linea", label: `Por línea (${filas.filter((f) => f.nivel === "linea").length})` }]} />
         <Button icon="add" onClick={() => setEditando("nuevo")}>Añadir cálculo de media</Button>
       </div>
 
       {filas.length === 0 ? (
-        <EmptyState icon="functions" title="Todavía no hay cálculos de media" text="Añade uno para una flota o una línea"
-          action={<Button variant="outlined" icon="add" onClick={() => setEditando("nuevo")}>Añadir cálculo de media</Button>} />
+        <Vacio title="Todavía no hay cálculos de media" text="Añade uno para una flota o una línea" />
       ) : lista.length === 0 ? (
         <EmptyState icon="search_off" title="No hay resultados" text={`No hay cálculos ${filtro === "flota" ? "por flota" : "por línea"}`}
           action={<Button variant="outlined" onClick={() => setFiltro("todos")}>Ver todos</Button>} />
       ) : (
-        <table className="lm-table">
+        <Paginada lista={lista}>{(pag) => (
+<table className="lm-table">
           <thead>
             <tr><th>Calcular por</th><th>Flota o línea</th><th>Driver</th><th>Forma de cálculo</th><th>Categoría</th><th>Periodo de cálculo</th><th className="actions"><span className="sr-only">Acciones</span></th></tr>
           </thead>
           <tbody>
-            {lista.map((f) => (
+            {pag.map((f) => (
               <tr key={`${f.nivel}:${f.destino}:${f.driver}:${f.categoria ?? ""}`}>
                 <td><Tag tone={f.nivel === "flota" ? "primary" : "neutral"}>{f.nivel === "flota" ? "Flota" : "Línea"}</Tag></td>
                 <td className="emph">{nombreDestino(f)}</td>
@@ -186,6 +188,7 @@ function PestanaMedia() {
             ))}
           </tbody>
         </table>
+)}</Paginada>
       )}
 
       {editando && (

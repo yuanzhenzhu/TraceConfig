@@ -4,10 +4,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  Banner, Breadcrumb, Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, Tag, useSnackbar,
+  Banner, Button, Dialog, Field, IconButton, Loading, Menu, Tag, useSnackbar,
 } from "@/components/ds";
 import { USOS_ALMACEN, nuevoId, type Almacen, type UsoAlmacen } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 type Demo = "normal" | "vacio" | "error" | "cargando";
 const POR_PAGINA = [10, 25, 50];
@@ -16,7 +17,7 @@ export default function AlmacenesPage() {
   const store = useStore();
   const snack = useSnackbar();
   const [demo, setDemo] = useState<Demo>("normal");
-  const [porPagina, setPorPagina] = useState(25);
+  const [porPagina, setPorPagina] = useState(10);
   const [pagina, setPagina] = useState(0);
   const [editando, setEditando] = useState<Almacen | "nuevo" | null>(null);
   const [aEliminar, setAEliminar] = useState<Almacen | null>(null);
@@ -36,7 +37,6 @@ export default function AlmacenesPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion" }, { label: "Almacenes" }]} />
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Almacenes</h1>
         </div>
         <div className="lm-header__actions">
@@ -53,9 +53,8 @@ export default function AlmacenesPage() {
             Comprueba la conexión e inténtalo de nuevo
           </Banner>
         ) : lista.length === 0 ? (
-          <EmptyState icon="domain" title="Todavía no hay almacenes"
-            text="Añade los almacenes donde se guardan o se mantienen los activos"
-            action={<Button variant="outlined" icon="add" onClick={() => setEditando("nuevo")}>Añadir almacén</Button>} />
+          <Vacio title="Todavía no hay almacenes"
+            text="Añade los almacenes donde se guardan o se mantienen los activos" />
         ) : (
           <>
             <table className="lm-table">
@@ -113,14 +112,7 @@ export default function AlmacenesPage() {
         )}
       </section>
 
-      <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
-        <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
-        {(["normal", "cargando", "vacio", "error"] as Demo[]).map((d) => (
-          <button key={d} className="lm-chip" aria-pressed={demo === d} onClick={() => setDemo(d)}>
-            {{ normal: "Con datos", cargando: "Cargando", vacio: "Vacío", error: "Error" }[d]}
-          </button>
-        ))}
-      </footer>
+      {/* (02-12-2026) Sin estados de prototipo en Configuración (rueda) */}
 
       {editando && (
         <DialogAlmacen

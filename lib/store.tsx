@@ -26,8 +26,10 @@ function base(flotaId: string, extra: Partial<Configuracion>): Configuracion {
 
 const flota = (f: Flota): Flota => f;
 
-/** «prueba»: copia de los datos solo para la Prueba de Configuración (ver el final de semilla). */
-export type Variante = "prueba";
+/** «prueba»: copia de los datos solo para la Prueba de Configuración (ver el final de semilla).
+ *  (02-12-2026) «limpia»: Configuración (icono de rueda), copia de la prueba sin ningún dato de configuración:
+ *  mismas flotas, estructuras, propiedades, almacenes y líneas, pero sin configuraciones ni cálculos de media. */
+export type Variante = "prueba" | "limpia";
 
 function semilla(variante?: Variante): Estado {
   // Punto de partida: el Excel común (datos/datos.xlsx). Flotas, estructuras, propiedades, configuraciones y almacenes vienen de ahí.
@@ -103,6 +105,7 @@ function semilla(variante?: Variante): Estado {
   mediaFlota("Tranvía Norte", [{ driver: "km", forma: "flota", periodo: 90 }]);
   if (LINEAS[0]) media[claveMedia("linea", LINEAS[0].id)] = [{ driver: "km", forma: "linea", periodo: 180 }, { driver: "horas", forma: "linea-categoria-posicion", periodo: 180, categoria: cat("Rueda") }];
 
+  if (variante === "limpia") return { flotas, configs: [], estructuras, propsCategoria: structuredClone(PROPS_POR_CATEGORIA), almacenes: structuredClone(ALMACENES), media: {} };
   return { flotas, configs, estructuras, propsCategoria: structuredClone(PROPS_POR_CATEGORIA), almacenes: structuredClone(ALMACENES), media };
 }
 

@@ -16,6 +16,7 @@ import {
   type Configuracion, type Estructura, type Flota, type Nodo,
 } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { useModo } from "./modo";
 import { Vacio } from "./vacio";
 
 export type PasoProps = {
@@ -33,6 +34,7 @@ export type PasoProps = {
 
 /* ---------- Paso 1 ---------- */
 export function Paso1({ c, set, intentado, est, flota, soloLectura, anadir }: PasoProps) {
+  const { base } = useModo();
   const store = useStore();
   // Si la flota tiene una o varias estructuras se indica al crear la flota (dialog Nueva flota).
   const [texto, setTexto] = useState(c.unidades ? String(c.unidades) : "");
@@ -49,7 +51,7 @@ export function Paso1({ c, set, intentado, est, flota, soloLectura, anadir }: Pa
   const usadaEnFlota = (id: string) => store.configs.some((x) => x.id !== c.id && x.guardada && x.flotaId === c.flotaId && x.estructuraId === id);
   // Pestaña Crear una estructura nueva: informa y lleva a Estructuras; al crearla se vuelve aquí con ella asignada.
   const [modo, setModo] = useState<"existente" | "nueva">("existente");
-  const irAEstructuras = () => router.push(`/configuracion-prueba/estructuras/nueva?config=${c.id}`);
+  const irAEstructuras = () => router.push(`${base}/estructuras/nueva?config=${c.id}`);
 
   const errEstructura = intentado && !est ? "Selecciona o crea una estructura" : "";
 
@@ -84,7 +86,7 @@ export function Paso1({ c, set, intentado, est, flota, soloLectura, anadir }: Pa
         ) : c.guardada && est && c.pasoMax > 1 ? ( // la estructura queda fijada al pasar del paso 1
           <>
             <Banner type="info" title="La estructura de esta configuración está confirmada"
-              actions={<Link className="lm-btn lm-btn--outlined lm-btn--small" href={`/configuracion-prueba/estructuras/${est.id}`}>Modificar en Estructuras</Link>}>
+              actions={<Link className="lm-btn lm-btn--outlined lm-btn--small" href={`${base}/estructuras/${est.id}`}>Modificar en Estructuras</Link>}>
               Los pasos siguientes se basan en ella, así que no se puede cambiar por otra: si necesitas otra estructura, crea de nuevo la configuración. La propia estructura sí se puede modificar desde el apartado Estructuras, y el cambio afectará a todas las configuraciones que la usan.
             </Banner>
             <VistaEstructura est={est} titulo={est.nombre} />
@@ -92,7 +94,7 @@ export function Paso1({ c, set, intentado, est, flota, soloLectura, anadir }: Pa
         ) : fijada ? (
           <>
             <Banner type="success" title={`${est!.nombre} se ha creado para esta configuración`}
-              actions={<Link className="lm-btn lm-btn--outlined lm-btn--small" href={`/configuracion-prueba/estructuras/${est!.id}?config=${c.id}`}>Modificar en Estructuras</Link>}>
+              actions={<Link className="lm-btn lm-btn--outlined lm-btn--small" href={`${base}/estructuras/${est!.id}?config=${c.id}`}>Modificar en Estructuras</Link>}>
               La estructura nueva ya está asignada y forma parte del catálogo del cliente. Como has creado una estructura nueva, no se puede elegir una existente.
             </Banner>
             <VistaEstructura est={est!} titulo={est!.nombre} />
@@ -159,6 +161,7 @@ function Pestanas({ n, valor, onChange }: { n: number; valor: "estructura" | "hu
 }
 
 function VistaEstructura({ est, titulo }: { est: Estructura; titulo: string }) {
+  const { base } = useModo();
   const [pest, setPest] = useState<"estructura" | "huecos">("estructura");
   const n = contarConProps(est);
   return (
@@ -172,7 +175,7 @@ function VistaEstructura({ est, titulo }: { est: Estructura; titulo: string }) {
         </>
       ) : n === 0 ? (
         <div className="lm-center"><Icon name="radio_button_checked" size="xl" />{est.nombre} no tiene propiedades de hueco
-          <Link className="lm-btn lm-btn--text lm-btn--small" href={`/configuracion-prueba/propiedades-hueco/estructura/${est.id}`}>Definirlas en Propiedades de hueco</Link>
+          <Link className="lm-btn lm-btn--text lm-btn--small" href={`${base}/propiedades-hueco/estructura/${est.id}`}>Definirlas en Propiedades de hueco</Link>
         </div>
       ) : (
         <>
@@ -192,6 +195,7 @@ export function paso1Valido(c: Configuracion, est: Estructura | undefined) {
 /* ---------- Paso 2 ---------- */
 /** Valores de las propiedades de hueco que define la estructura. Son de esta configuración y opcionales. */
 export function Paso2({ c, set, est, soloLectura }: PasoProps) {
+  const { base } = useModo();
   const def = est!.propsHueco ?? {};
   const n = contarConProps(est!);
   return (
@@ -200,7 +204,7 @@ export function Paso2({ c, set, est, soloLectura }: PasoProps) {
       {n === 0 ? (
         <Vacio title={`${est!.nombre} no tiene propiedades de hueco`}
           text="No hay valores que dar. Puedes continuar con el paso siguiente"
-          action={<Link className="lm-btn lm-btn--outlined" href={`/configuracion-prueba/propiedades-hueco/estructura/${est!.id}`}>Definirlas en Propiedades de hueco</Link>} />
+          action={<Link className="lm-btn lm-btn--outlined" href={`${base}/propiedades-hueco/estructura/${est!.id}`}>Definirlas en Propiedades de hueco</Link>} />
       ) : (
         <>
           <p className="muted" style={{ margin: 0 }}>

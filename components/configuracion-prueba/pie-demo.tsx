@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "../ds";
+import { useModo } from "./modo";
 
 export type Demo = "normal" | "vacio" | "error" | "cargando";
 
@@ -19,10 +20,12 @@ export function useDemo() {
 }
 
 export function PieDemo({ demo, setDemo, onReset }: { demo: Demo; setDemo: (d: Demo) => void; onReset: () => void }) {
+  const { demos } = useModo();
   return (
     <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
-      <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
-      {(["normal", "cargando", "vacio"] as Demo[]).map((d) => (
+      {/* (02-12-2026) En Configuración (rueda) no hay estados de prototipo: solo Restablecer */}
+      {demos && <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>}
+      {demos && (["normal", "cargando", "vacio"] as Demo[]).map((d) => (
         <button key={d} className="lm-chip" aria-pressed={demo === d} onClick={() => setDemo(d)}>
           {{ normal: "Con datos", cargando: "Cargando", vacio: "Vacío", error: "Error" }[d]}
         </button>

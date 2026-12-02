@@ -6,9 +6,10 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banner, Breadcrumb, Button, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
-import { EditorDrivers } from "@/components/drivers";
+import { EditorDrivers } from "@/components/configuracion-prueba/drivers";
 import { driversIniciales, type DriversConfig } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 
 export default function EditarDriversPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,7 +36,7 @@ export default function EditarDriversPage() {
   }
 
   const flota = store.flotas.find((f) => f.id === c.flotaId);
-  const nombre = store.etiqueta(c);
+  const nombre = etiquetaCfg(store, c);
   const original = c.drivers ? JSON.stringify([c.drivers.drivers, c.drivers.heredables]) : "";
   const cambiado = JSON.stringify([borrador.drivers, borrador.heredables]) !== original;
   const otras = store.usosDe(est.id).filter((x) => x.id !== c.id);
@@ -50,10 +51,10 @@ export default function EditarDriversPage() {
     <main className="lm-page" style={{ paddingBottom: 120 }}>
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Configuración", href: "/configuracion" }, { label: "Drivers", href: "/configuracion/drivers" }, { label: nombre }]} />
+          <Breadcrumb items={[{ label: "Drivers", href: "/configuracion/drivers" }, { label: nombre }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Drivers de {nombre}</h1>
-            {c.estado === "activa" ? <Tag tone="success">Activa</Tag> : <Tag tone="attention">En configuración</Tag>}
+            {c.estado === "activa" ? <Tag tone="success">En uso</Tag> : <Tag tone="attention">2/3</Tag>}
           </span>
           <span className="muted">{flota?.nombre} · {est.nombre} · {c.unidades} unidades</span>
         </div>
@@ -62,7 +63,7 @@ export default function EditarDriversPage() {
       <div className="stack gap-20">
         <Banner type="info" title="Solo afecta a esta configuración">
           {otras.length
-            ? `${est.nombre} también la usan ${otras.map((x) => store.etiqueta(x)).join(", ")}, con sus propios drivers: no cambian.`
+            ? `${est.nombre} también la usan ${otras.map((x) => etiquetaCfg(store, x)).join(", ")}, con sus propios drivers: no cambian.`
             : `Ninguna otra configuración usa ${est.nombre}.`}
           {c.estado === "activa" && " Al ser una configuración activa, las plantillas nuevas pedirán los valores iniciales de los drivers que añadas."}
         </Banner>
