@@ -48,19 +48,20 @@ export function ArbolFilas({
   );
 }
 
-export function Etiqueta({ n }: { n: Nodo }) {
+/** (02-12-2026) sinLeyendas: sin «N huecos dentro» (visualización desde el icono de info del paso 1) */
+export function Etiqueta({ n, sinLeyendas }: { n: Nodo; sinLeyendas?: boolean }) {
   return (
     <span className="row gap-10 grow">
       <span className={n.hijos.length ? "lm-body-medium-emphasized" : ""} style={{ fontWeight: n.hijos.length ? 500 : 400 }}>{n.nombre}</span>
       {n.nombre !== n.categoria && !n.nombre.startsWith(n.categoria + " ") && <Tag tone="neutral">{n.categoria}</Tag>}
-      {n.hijos.length > 0 && <span className="lm-body-small muted">{contarHuecos(n) - 1} {contarHuecos(n) - 1 === 1 ? "hueco" : "huecos"} dentro</span>}
+      {!sinLeyendas && n.hijos.length > 0 && <span className="lm-body-small muted">{contarHuecos(n) - 1} {contarHuecos(n) - 1 === 1 ? "hueco" : "huecos"} dentro</span>}
     </span>
   );
 }
 
 /* ---------- Vista de solo lectura ---------- */
-export function ArbolVista({ raiz }: { raiz: Nodo }) {
-  return <ArbolFilas raiz={raiz} render={(n) => <Etiqueta n={n} />} />;
+export function ArbolVista({ raiz, sinLeyendas }: { raiz: Nodo; sinLeyendas?: boolean }) {
+  return <ArbolFilas raiz={raiz} render={(n) => <Etiqueta n={n} sinLeyendas={sinLeyendas} />} />;
 }
 
 /* ---------- Editor ---------- */

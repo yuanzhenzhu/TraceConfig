@@ -35,7 +35,7 @@ export function DialogVerEstructura({ estructura, onClose }: { estructura: Estru
           <div aria-label={`Estructura ${estructura.nombre}`} role="region"
             style={{ background: "var(--lm-sys-surface-container-lowest)", borderRadius: "var(--lm-corner-30)", padding: "var(--lm-space-20)",
               height: "calc(var(--lm-space-100) * 4 + var(--lm-space-20))", overflow: "auto" }}>
-            <ArbolVista raiz={estructura.raiz} />
+            <ArbolVista raiz={estructura.raiz} sinLeyendas />
           </div>
         </div>
         <div className="lm-dialog__foot">
