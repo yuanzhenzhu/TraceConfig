@@ -8,7 +8,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
-import { Button, ButtonToggle, Dialog, EmptyState, Field, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Button, ButtonToggle, Dialog, EmptyState, Field, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
 import { cuentaDrivers } from "@/components/configuracion-prueba/drivers";
 import { DialogMedia, mismoCalculo, nombreDriver, nombreForma, type FilaMedia } from "@/components/configuracion-prueba/media";
 import { DRIVERS, LINEAS, PERIODO_MEDIA, claveMedia, driversEfectivos, type DriverId, type FormaMedia, type NivelMedia } from "@/lib/model";
@@ -45,7 +45,12 @@ export default function DriversPage() {
       </div>
 
       {pestana === "media" ? <PestanaMedia /> : <>
-      <p className="muted" style={{ margin: "0 0 var(--lm-space-20)" }}>Los drivers son de cada configuración: una flota con una estructura. Dos flotas que usan la misma estructura pueden contar la vida de sus activos de forma distinta.</p>
+      {/* (02-12-2026) Sin texto de leyenda: lo explica un banner informativo azul */}
+      <div style={{ marginBottom: "var(--lm-space-20)" }}>
+        <Banner type="info" title="Los drivers son de cada configuración: una flota con una estructura">
+          Dos flotas que usan la misma estructura pueden contar la vida de sus activos de forma distinta
+        </Banner>
+      </div>
       <section className="lm-surface lm-surface--p16">
         <div className="lm-filters">
           <Field label="Flota" htmlFor="d-flota">
