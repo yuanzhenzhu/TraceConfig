@@ -113,7 +113,14 @@ export default function AlmacenesPage() {
         )}
       </section>
 
-      {/* (02-12-2026) Sin el pie «PROTOTIPO · Ver estado»: los estados se ven con ?demo=vacio|error|cargando */}
+      <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
+        <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
+        {(["normal", "cargando", "vacio", "error"] as Demo[]).map((d) => (
+          <button key={d} className="lm-chip" aria-pressed={demo === d} onClick={() => setDemo(d)}>
+            {{ normal: "Con datos", cargando: "Cargando", vacio: "Vacío", error: "Error" }[d]}
+          </button>
+        ))}
+      </footer>
 
       {editando && (
         <DialogAlmacen
