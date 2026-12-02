@@ -22,7 +22,7 @@ export function PieDemo({ demo, setDemo, onReset }: { demo: Demo; setDemo: (d: D
   return (
     <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
       <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
-      {(["normal", "cargando", "vacio", "error"] as Demo[]).map((d) => (
+      {(["normal", "cargando", "vacio"] as Demo[]).map((d) => (
         <button key={d} className="lm-chip" aria-pressed={demo === d} onClick={() => setDemo(d)}>
           {{ normal: "Con datos", cargando: "Cargando", vacio: "Vacío", error: "Error" }[d]}
         </button>
