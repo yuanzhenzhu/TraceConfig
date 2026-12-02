@@ -7,11 +7,13 @@
 // - Columnas: Unidad, Línea (etiqueta «Sin asignar» en amarillo si no tiene), Flota, Fecha y Hora de la asignación actual.
 // - El menú de cada fila solo tiene «Editar», que abre el mismo dialog de asignar para esa unidad. Ya no hay «Ver historial».
 // - Paginador con «Elementos por página».
+// (02-12-2026) Según el Figma 1220:24461: interruptor «Línea sin asignar»; la acción es «Editar» (con icono), en la fila
+// de filtros a la derecha, y se habilita al marcar al menos una unidad. Las filas ya no tienen menú de 3 puntos.
 // Se asigna a una unidad o a un grupo, con fecha, hora y (27-11-2026) los km de cada unidad. Las líneas vienen del Excel; la línea inicial
 // de cada unidad es ficticia (una de cada cuatro empieza sin asignar).
 
 import { useMemo, useState } from "react";
-import { Banner, Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Button, Dialog, EmptyState, Field, IconButton, Loading, Tag, useSnackbar } from "@/components/ds";
 import { unidadesDe } from "@/lib/activos";
 import { useStore } from "@/lib/store";
 import { LINEAS, fechaHora, nombreLinea, soloFecha, soloHora, useAsignacionLinea, type Asignacion } from "@/components/configuracion-prueba/lineas";
@@ -57,11 +59,6 @@ export default function LineasPage() {
         <div className="lm-header__titles">
           <h1 className="lm-headline-small" style={{ margin: 0 }}>Líneas</h1>
         </div>
-        <div className="lm-header__actions">
-          <Button disabled={sel.size === 0} onClick={() => setAsignando(filas.filter((f) => sel.has(f.clave)))}>
-            {sel.size > 1 ? `Asignar línea (${sel.size})` : "Asignar línea"}
-          </Button>
-        </div>
       </div>
 
       <section className="lm-surface lm-surface--p16">
@@ -81,9 +78,11 @@ export default function LineasPage() {
           </Field>
           <label className="lm-toggle" style={{ alignSelf: "center" }}>
             <input type="checkbox" role="switch" checked={soloSinAsignar} onChange={(e) => filtrar(() => setSoloSinAsignar(e.target.checked))} />
-            Mostrar solo unidades sin asignar
+            Línea sin asignar
           </label>
           {hayFiltros && <Button variant="text" icon="restart_alt" onClick={quitarFiltros}>Restablecer</Button>}
+          <span className="grow" />
+          <Button icon="edit" disabled={sel.size === 0} onClick={() => setAsignando(filas.filter((f) => sel.has(f.clave)))}>Editar</Button>
         </div>
 
         {!store.listo ? <Loading text="Cargando unidades" /> : filas.length === 0 ? (
@@ -100,7 +99,6 @@ export default function LineasPage() {
                 <tr>
                   <th style={{ width: 48 }}><input type="checkbox" style={caja} checked={todasMarcadas} onChange={marcarTodas} aria-label={`Seleccionar las ${lista.length} unidades filtradas`} /></th>
                   <th>Unidad</th><th>Línea</th><th>Flota</th><th>Fecha</th><th>Hora</th>
-                  <th className="actions"><span className="sr-only">Acciones</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -114,11 +112,6 @@ export default function LineasPage() {
                       <td>{f.flota}</td>
                       <td>{a ? soloFecha(a.fecha) : "—"}</td>
                       <td>{a ? soloHora(a.fecha) : "—"}</td>
-                      <td className="actions">
-                        <Menu label={`Acciones de la unidad ${f.serie}`} items={[
-                          { label: "Editar", icon: "edit", onSelect: () => setAsignando([f]) },
-                        ]} />
-                      </td>
                     </tr>
                   );
                 })}
