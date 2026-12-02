@@ -12,6 +12,7 @@ import { Field, Icon, InfoTooltip, Loading, Tag } from "@/components/ds";
 import { configsCon, huecosConPropiedades, valoresRellenos } from "@/components/configuracion-prueba/props-hueco";
 import { contarHuecos } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { Paginada } from "@/components/configuracion-prueba/paginador";
 import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 type Pestana = "valores" | "definicion";
@@ -69,10 +70,11 @@ export default function PropiedadesHuecoPage() {
           {configs.length === 0 ? (
             <Vacio title="No hay configuraciones" text={fFlota || fEst ? "Ninguna flota con estructura coincide con los filtros" : "Asigna una estructura a una flota para dar valores a sus propiedades de hueco"} />
           ) : (
-            <table className="lm-table">
+            <Paginada lista={configs}>{(pag) => (
+<table className="lm-table">
               <thead><tr><th>Flota</th><th>Estructura</th><th className="num">Huecos con propiedades</th><th>Valores</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
               <tbody>
-                {configs.map((c) => {
+                {pag.map((c) => {
                   const est = store.estructura(c.estructuraId)!;
                   const nH = huecosConPropiedades(est);
                   const { total, rellenos } = valoresRellenos(est, c.valoresHueco);
@@ -96,6 +98,7 @@ export default function PropiedadesHuecoPage() {
                 })}
               </tbody>
             </table>
+)}</Paginada>
           )}
         </section>
       ) : (
@@ -103,10 +106,11 @@ export default function PropiedadesHuecoPage() {
           {store.estructuras.length === 0 ? (
             <Vacio title="Todavía no hay estructuras" text="Crea una estructura en Estructuras para definir sus propiedades de hueco" />
           ) : (
-            <table className="lm-table">
+            <Paginada lista={store.estructuras}>{(pag) => (
+<table className="lm-table">
               <thead><tr><th>Estructura</th><th className="num">Huecos con propiedades</th><th>Flotas que la usan</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
               <tbody>
-                {store.estructuras.map((e) => {
+                {pag.map((e) => {
                   const nH = huecosConPropiedades(e);
                   const flotas = [...new Set(configsCon(store.configs, e.id).map((c) => flotaDe(c.flotaId)))];
                   return (
@@ -127,6 +131,7 @@ export default function PropiedadesHuecoPage() {
                 })}
               </tbody>
             </table>
+)}</Paginada>
           )}
         </section>
       )}

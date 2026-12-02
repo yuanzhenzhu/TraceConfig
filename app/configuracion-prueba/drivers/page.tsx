@@ -13,6 +13,7 @@ import { DialogMedia, mismoCalculo, nombreDriver, nombreForma, type FilaMedia } 
 import { DRIVERS, LINEAS, PERIODO_MEDIA, claveMedia, driversEfectivos, type DriverId, type FormaMedia, type NivelMedia } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
+import { Paginada } from "@/components/configuracion-prueba/paginador";
 import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 export default function DriversPage() {
@@ -68,7 +69,8 @@ export default function DriversPage() {
           <EmptyState icon="search_off" title="No hay resultados" text="Ninguna configuración coincide con los filtros"
             action={<Button variant="outlined" onClick={limpiar}>Restablecer filtros</Button>} />
         ) : (
-          <table className="lm-table">
+          <Paginada lista={lista}>{(pag) => (
+<table className="lm-table">
             <thead>
               <tr>
                 <th>Flota</th><th>Estructura</th><th>Drivers</th>
@@ -76,7 +78,7 @@ export default function DriversPage() {
               </tr>
             </thead>
             <tbody>
-              {lista.map((c) => {
+              {pag.map((c) => {
                 const f = store.flotas.find((x) => x.id === c.flotaId);
                 const est = store.estructura(c.estructuraId)!;
                 // Solo qué drivers tiene (kilometraje, ciclos, horas)
@@ -98,6 +100,7 @@ export default function DriversPage() {
               })}
             </tbody>
           </table>
+)}</Paginada>
         )}
       </section>
       </>}
@@ -161,12 +164,13 @@ function PestanaMedia() {
         <EmptyState icon="search_off" title="No hay resultados" text={`No hay cálculos ${filtro === "flota" ? "por flota" : "por línea"}`}
           action={<Button variant="outlined" onClick={() => setFiltro("todos")}>Ver todos</Button>} />
       ) : (
-        <table className="lm-table">
+        <Paginada lista={lista}>{(pag) => (
+<table className="lm-table">
           <thead>
             <tr><th>Calcular por</th><th>Flota o línea</th><th>Driver</th><th>Forma de cálculo</th><th>Categoría</th><th>Periodo de cálculo</th><th className="actions"><span className="sr-only">Acciones</span></th></tr>
           </thead>
           <tbody>
-            {lista.map((f) => (
+            {pag.map((f) => (
               <tr key={`${f.nivel}:${f.destino}:${f.driver}:${f.categoria ?? ""}`}>
                 <td><Tag tone={f.nivel === "flota" ? "primary" : "neutral"}>{f.nivel === "flota" ? "Flota" : "Línea"}</Tag></td>
                 <td className="emph">{nombreDestino(f)}</td>
@@ -184,6 +188,7 @@ function PestanaMedia() {
             ))}
           </tbody>
         </table>
+)}</Paginada>
       )}
 
       {editando && (

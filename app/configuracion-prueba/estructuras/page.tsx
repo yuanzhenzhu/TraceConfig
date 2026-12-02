@@ -12,6 +12,7 @@ import type { Configuracion, Estructura } from "@/lib/model";
 import { DialogAviso } from "@/components/configuracion-prueba/dialog-aviso";
 import { useStore } from "@/lib/store";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
+import { Paginada } from "@/components/configuracion-prueba/paginador";
 import { Vacio } from "@/components/configuracion-prueba/vacio";
 
 export default function EstructurasPage() {
@@ -54,7 +55,8 @@ export default function EstructurasPage() {
         ) : (
           // (30-11-2026) Según el Figma Main Trace 1123:49269: desplegar (48 px) | Estructura | Flota | Unidades (tres columnas iguales) | acciones (48 px).
           // Con varias flotas, «Varios» y se despliegan debajo (una por fila, sin enlace al asistente). Ancho fijo para que no se mueva al desplegar.
-          <table className="lm-table" style={{ tableLayout: "fixed" }}>
+          <Paginada lista={lista}>{(pag) => (
+<table className="lm-table" style={{ tableLayout: "fixed" }}>
             <colgroup>
               <col style={{ width: "var(--lm-space-55)" }} />
               <col />
@@ -71,7 +73,7 @@ export default function EstructurasPage() {
               </tr>
             </thead>
             <tbody>
-              {lista.map((e) => {
+              {pag.map((e) => {
                 const usos = store.usosDe(e.id);
                 const unidades = usos.reduce((s, c) => s + (c.unidades ?? 0), 0);
                 // Flotas que usan la estructura, con sus unidades
@@ -127,6 +129,7 @@ export default function EstructurasPage() {
               })}
             </tbody>
           </table>
+)}</Paginada>
         )}
       </section>
 

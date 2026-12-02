@@ -17,7 +17,7 @@ export default function AlmacenesPage() {
   const store = useStore();
   const snack = useSnackbar();
   const [demo, setDemo] = useState<Demo>("normal");
-  const [porPagina, setPorPagina] = useState(25);
+  const [porPagina, setPorPagina] = useState(10);
   const [pagina, setPagina] = useState(0);
   const [editando, setEditando] = useState<Almacen | "nuevo" | null>(null);
   const [aEliminar, setAEliminar] = useState<Almacen | null>(null);

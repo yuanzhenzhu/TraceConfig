@@ -10,6 +10,7 @@ import {
 } from "@/components/ds";
 import { type Configuracion, type Flota } from "@/lib/model";
 import { PieDemo, useDemo } from "@/components/configuracion-prueba/pie-demo";
+import { Paginador, usePaginacion } from "@/components/configuracion-prueba/paginador";
 import { MenuSubmenu, type ItemSub } from "@/components/configuracion-prueba/menu-submenu";
 import { DialogAviso } from "@/components/configuracion-prueba/dialog-aviso";
 import { useStore } from "@/lib/store";
@@ -17,7 +18,6 @@ import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
 import { TareasPendientes, type Tarea } from "@/components/configuracion-prueba/tareas";
 import { Vacio } from "@/components/configuracion-prueba/vacio";
 
-const POR_PAGINA = 10;
 // (30-11-2026) Unidades va alineada a la derecha: 32 px de margen para que no quede pegada a la columna Configuración
 const SEP_UNIDADES = { paddingRight: "var(--lm-space-40)" };
 
@@ -30,7 +30,6 @@ export default function ListadoPage() {
   const [fFlota, setFFlota] = useState("");
   const [fEstructura, setFEstructura] = useState("");
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
-  const [pagina, setPagina] = useState(0);
   const [dialogFlota, setDialogFlota] = useState(false);
   const [aDescartar, setADescartar] = useState<Configuracion | null>(null);
   // (30-11-2026) Aviso «Faltan plantillas por subir» al pedir Añadir › Unidad con la configuración en 2/3
@@ -57,7 +56,9 @@ export default function ListadoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.flotas, store.configs, fFlota, fEstructura]);
 
-  const visibles = filas.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+  // (02-12-2026) Paginador común: 10 por defecto, con Elementos por página y primera/última página
+  const { visibles, pagina: pag } = usePaginacion(filas);
+  const setPagina = pag.setPagina;
   const hayFiltros = !!(fFlota || fEstructura);
   const flotasDemo = demo === "vacio" ? [] : visibles;
 
@@ -257,13 +258,7 @@ export default function ListadoPage() {
                 })}
               </tbody>
             </table>
-            <div className="lm-paginator">
-              <span>{pagina * POR_PAGINA + 1} - {Math.min((pagina + 1) * POR_PAGINA, filas.length)} de {filas.length}</span>
-              <span className="row">
-                <IconButton icon="chevron_left" label="Página anterior" disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)} />
-                <IconButton icon="chevron_right" label="Página siguiente" disabled={(pagina + 1) * POR_PAGINA >= filas.length} onClick={() => setPagina((p) => p + 1)} />
-              </span>
-            </div>
+            <Paginador {...pag} />
           </>
         )}
       </section>

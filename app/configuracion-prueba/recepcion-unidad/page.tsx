@@ -4,7 +4,7 @@
 // - Vista por unidad: Flota, Unidad, Estructura y % de rellenado. Al pinchar una unidad se ven las categorías con
 //   huecos vacíos en ella, y en cada una se descarga la plantilla y se sube.
 // - Vista por categoría: Categoría, Flota y % de rellenado, con descargar y subir directamente en la fila.
-// (02-12-2026) Las dos vistas con matPaginator: 25 elementos por página por defecto (10, 25 o 50), como en Líneas.
+// (02-12-2026) Las dos vistas con matPaginator: 10 elementos por página por defecto (10, 25 o 50), como en Líneas.
 // Los huecos vacíos salen solo de una estructura modificada (ficticios, ver recepcion.ts); los de montajes o desmontajes no aparecen.
 
 import { useRouter } from "next/navigation";
@@ -42,7 +42,7 @@ export default function RecepcionUnidadPage() {
   }, [vista, fFlota, leido]);
   const [subiendo, setSubiendo] = useState<FilaCategoria | null>(null);
   const [pagina, setPagina] = useState(0);
-  const [porPagina, setPorPagina] = useState(25);
+  const [porPagina, setPorPagina] = useState(10);
   // Al cambiar de pestaña o de flota se vuelve a la primera página
   useEffect(() => { setPagina(0); }, [vista, fFlota]);
 
