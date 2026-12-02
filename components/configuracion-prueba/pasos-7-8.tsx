@@ -12,7 +12,7 @@
 //   (02-12-2026) Con candados por nivel, como en el Figma: una categoría se puede subir cuando todas las de los niveles
 //   anteriores están cargadas; si no, la fila sale atenuada con «Completar nivel N-1» y sin acciones. Por unidad no hay candados.
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Banner, Button, Dialog, Icon, IconButton, Spinner, Tag, useSnackbar } from "../ds";
 import {
   DRIVERS, PROPS_CATEGORIA, categoriasDe, contarHuecos, driversEfectivos, primerNivelCargado, recorrer, rutaDe,
@@ -271,7 +271,6 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir }: PasoProps)
               })}
             </tbody>
           </table>
-          <span className="lm-body-small muted">Cada plantilla es un Excel con una pestaña por categoría ({cats.length}) y una fila por hueco: {activosPorUnidad} activos por unidad.</span>
         </>
       )}
 
@@ -321,29 +320,51 @@ function DialogSubida({ categoria, c, onClose, onResultado }: {
     const falla = archivo!.name.toLowerCase().includes("error") || (categoria === "Rueda" && !(c.intentosPlantilla[categoria] ?? 0));
     setTimeout(() => onResultado(!falla), 1200);
   };
+  // (02-12-2026) Según el Figma 1263:65542: dialog-2 de 568 px con cerrar, «<Categoría>:», uploader con borde discontinuo
+  // y botón tonal «Subir archivo», texto de ayuda debajo y Cancelar + Subir.
+  const titleId = useId();
+  const nombre = categoria.startsWith("la unidad") ? `U${categoria.slice(4)}` : categoria;
+  const cerrar = validando ? () => {} : onClose;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") cerrar(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
   return (
-    <Dialog title={`Subir plantilla de ${categoria}`} onClose={validando ? () => {} : onClose}
-      footer={<>
-        <Button variant="outlined" disabled={validando} onClick={onClose}>Cancelar</Button>
-        <Button disabled={!archivo || validando} onClick={subir}>Subir y validar</Button>
-      </>}>
-      {validando ? (
-        <div className="lm-center" style={{ padding: "var(--lm-space-50)" }}><Spinner label="Validando plantilla" /><span>Validando {archivo?.name}</span></div>
-      ) : (
-        <div className="stack gap-10 lm-center" style={{ padding: "var(--lm-space-40)", border: "1px dashed var(--lm-sys-outline)", borderRadius: "var(--lm-corner-30)" }}
-          onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files[0]) setArchivo(e.dataTransfer.files[0]); }}>
-          <Icon name="file_upload" size="xl" />
-          {archivo ? (
-            <span className="row gap-10"><Icon name="attach_file" /><strong>{archivo.name}</strong><IconButton compact icon="close" label="Quitar archivo" onClick={() => setArchivo(null)} /></span>
-          ) : (
-            <span>Arrastra aquí el archivo o</span>
-          )}
-          <Button variant="outlined" small onClick={() => input.current?.click()}>Seleccionar archivo</Button>
-          <span className="lm-body-small">Formatos admitidos: .xlsx, .csv</span>
-          <input ref={input} type="file" accept=".xlsx,.csv" hidden onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+    <div className="lm-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
+      <div className="lm-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId}
+        style={{ background: "var(--lm-sys-surface)", width: "var(--lm-dialog-width-s)", maxWidth: "calc(100vw - var(--lm-space-40))" }}>
+        <div className="lm-dialog__head">
+          <div className="row gap-10">
+            <h2 id={titleId} className="lm-headline-small grow" style={{ margin: 0 }}>Subir plantilla</h2>
+            <IconButton icon="close" label="Cerrar" disabled={validando} onClick={onClose} />
+          </div>
         </div>
-      )}
-    </Dialog>
+        <div className="lm-dialog__body">
+          <span className="lm-body-large">{nombre}:</span>
+          {validando ? (
+            <div className="lm-center" style={{ padding: "var(--lm-space-30)" }}><Spinner label="Validando plantilla" /><span>Validando {archivo?.name}</span></div>
+          ) : (
+            <div className="stack">
+              <div className="stack gap-15" style={{ alignItems: "center", padding: "var(--lm-space-20)", border: "1px dashed var(--lm-sys-outline)", borderRadius: "var(--lm-corner-30)" }}
+                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files[0]) setArchivo(e.dataTransfer.files[0]); }}>
+                {archivo ? (
+                  <span className="row gap-10"><Icon name="attach_file" /><strong>{archivo.name}</strong><IconButton compact icon="close" label="Quitar archivo" onClick={() => setArchivo(null)} /></span>
+                ) : (
+                  <Button variant="tonal" small icon="file_upload" onClick={() => input.current?.click()}>Subir archivo</Button>
+                )}
+                <input ref={input} type="file" accept=".xlsx,.csv" hidden onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+              </div>
+              <span className="lm-body-small muted" style={{ paddingTop: "var(--lm-space-5)" }}>Formatos admitidos: .xlsx, .csv / Hasta 1 archivo(s)</span>
+            </div>
+          )}
+        </div>
+        <div className="lm-dialog__foot">
+          <Button variant="outlined" disabled={validando} onClick={onClose}>Cancelar</Button>
+          <Button disabled={!archivo || validando} onClick={subir}>Subir</Button>
+        </div>
+      </div>
+    </div>
   );
 }
 
