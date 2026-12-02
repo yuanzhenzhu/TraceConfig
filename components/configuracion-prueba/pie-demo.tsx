@@ -18,15 +18,12 @@ export function useDemo() {
   return [demo, setDemo] as const;
 }
 
+// (02-12-2026) Sin los chips «PROTOTIPO · Ver estado» (Con datos, Cargando, Vacío, Error): solo queda Restablecer datos.
+// Los estados se siguen pudiendo ver con ?demo=vacio|error|cargando en la URL.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function PieDemo({ demo, setDemo, onReset }: { demo: Demo; setDemo: (d: Demo) => void; onReset: () => void }) {
   return (
     <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
-      <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
-      {(["normal", "cargando", "vacio", "error"] as Demo[]).map((d) => (
-        <button key={d} className="lm-chip" aria-pressed={demo === d} onClick={() => setDemo(d)}>
-          {{ normal: "Con datos", cargando: "Cargando", vacio: "Vacío", error: "Error" }[d]}
-        </button>
-      ))}
       <span className="grow" />
       <Button variant="text" icon="restart_alt" onClick={onReset}>Restablecer datos de ejemplo</Button>
     </footer>
