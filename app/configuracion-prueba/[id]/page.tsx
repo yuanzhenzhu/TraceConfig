@@ -205,7 +205,7 @@ export default function AsistentePage() {
             unidades={cv.unidades} estructuraId={c.estructuraId ?? ""} opciones={[]} estructuraFija
             soloLectura={!anadir} minUnidades={anadir?.antes} onGuardar={guardarPaso1}
             // (30-11-2026) Al volver al paso 1 con la configuración sin terminar: panel de info, solo con texto
-            aviso={!anadir && c.estado !== "activa" && <BannerInfo titulo="Es necesario terminar la configuración entera para realizar cambios" />} />
+            aviso={!anadir && c.estado !== "activa" && <BannerInfo titulo="Es necesario completar la configuración para editar el nº de unidades" />} />
         </section>
       ) : stepper(false)}
       {p === 2 && est && <Paso2 {...props} />}
