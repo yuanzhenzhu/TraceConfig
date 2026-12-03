@@ -7,7 +7,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, Loading, Tag, useSnackbar } from "@/components/ds";
+import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, Loading, useSnackbar } from "@/components/ds";
 import { ArbolVista, EditorEstructura } from "@/components/configuracion-prueba/arbol";
 import { clonar, contarHuecos, diferencia, nodo, nuevoId, recorrer, type Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -99,7 +99,7 @@ export default function EditarEstructuraPage() {
             <Breadcrumb items={[{ label: "Estructuras", href: "/configuracion-prueba/estructuras" }, { label: original.nombre }]} />
             <span className="row gap-15">
               <h1 className="lm-headline-small" style={{ margin: 0 }}>{original.nombre}</h1>
-              {enUso ? <Tag tone="primary">En uso</Tag> : <Tag tone="neutral">Sin usar</Tag>}
+              {/* (03-12-2026) Sin etiqueta En uso / Sin usar */}
             </span>
             {original.descripcion && <span className="muted">{original.descripcion}</span>}
           </div>
@@ -137,7 +137,7 @@ export default function EditarEstructuraPage() {
             : [{ label: "Estructuras", href: "/configuracion-prueba/estructuras" }, { label: esNueva ? "Nueva estructura" : borrador.nombre }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>{esNueva ? "Nueva estructura" : `Modificar ${original!.nombre}`}</h1>
-            {!esNueva && (enUso ? <Tag tone="primary">En uso</Tag> : <Tag tone="neutral">Sin usar</Tag>)}
+            {/* (03-12-2026) Sin etiqueta En uso / Sin usar */}
           </span>
           {(hayCambiosArbol || hayCambiosHuecos) && (
             <span className="lm-body-small muted">
