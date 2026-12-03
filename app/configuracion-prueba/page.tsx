@@ -32,6 +32,10 @@ export default function ListadoPage() {
   const [abiertas, setAbiertas] = useState<Record<string, boolean>>({});
   const [dialogFlota, setDialogFlota] = useState(false);
   const [aDescartar, setADescartar] = useState<Configuracion | null>(null);
+  // (03-12-2026) Eliminar flota: solo si no está terminada (ninguna configuración completada)
+  const [flotaAEliminar, setFlotaAEliminar] = useState<Flota | null>(null);
+  const sinTerminar = (f: Flota) => !deFlota(f).some((c) => c.estado === "activa");
+  const itemEliminarFlota = (f: Flota) => ({ label: "Eliminar flota", icon: "delete", danger: true, onSelect: () => setFlotaAEliminar(f) });
   // (30-11-2026) Aviso «Faltan plantillas por subir» al pedir Añadir › Unidad con la configuración en 2/3
   const [sinPlantillas, setSinPlantillas] = useState<Configuracion | null>(null);
   // Modificar nombre y descripción de una flota (las configuraciones no tienen)
@@ -90,7 +94,7 @@ export default function ListadoPage() {
       { label: "Configuración", onSelect: () => nuevaConfig(f.id) },
     ] },
     { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
-    ...(c.estado === "activa" ? [] : ["divider" as const, { label: "Eliminar configuración", icon: "delete", danger: true, onSelect: () => setADescartar(c) }]),
+    ...(c.estado === "activa" ? [] : ["divider" as const, { label: "Eliminar configuración", icon: "delete", danger: true, onSelect: () => setADescartar(c) }, itemEliminarFlota(f)]),
   ];
 
   return (
@@ -208,6 +212,7 @@ export default function ListadoPage() {
                               // (30-11-2026) En 1/3 (sin configuraciones) solo Configurar: «Añadir configuración» sale cuando ya tiene alguna
                               ...(todas.length > 0 ? [{ label: "Añadir configuración", icon: "add", onSelect: () => nuevaConfig(f.id) }] : []),
                               { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
+                              ...(sinTerminar(f) ? ["divider" as const, itemEliminarFlota(f)] : []),
                             ]} />}
                           </span>
                         </td>
@@ -300,6 +305,18 @@ export default function ListadoPage() {
           accion="Completar configuración" onClose={() => setSinPlantillas(null)}
           onAccion={() => { const c = sinPlantillas; setSinPlantillas(null); configurar(c); }} />
       )}
+
+      {flotaAEliminar && (() => {
+        const n = deFlota(flotaAEliminar).length;
+        return (
+          <Dialog title={`¿Eliminar la flota ${flotaAEliminar.nombre}?`} onClose={() => setFlotaAEliminar(null)}
+            message={`Se eliminará la flota ${flotaAEliminar.nombre}${n ? ` y ${n === 1 ? "su configuración sin terminar" : `sus ${n} configuraciones sin terminar`}, con lo que tenga configurado` : ""}. Las estructuras siguen en el catálogo. Esta acción no se puede deshacer.`}
+            footer={<>
+              <Button variant="outlined" onClick={() => setFlotaAEliminar(null)}>Cancelar</Button>
+              <Button variant="danger" onClick={() => { store.eliminarFlota(flotaAEliminar.id); snack(`Flota ${flotaAEliminar.nombre} eliminada`); setFlotaAEliminar(null); }}>Eliminar</Button>
+            </>} />
+        );
+      })()}
 
       {aDescartar && (
         <Dialog title="¿Eliminar la configuración?" onClose={() => setADescartar(null)}

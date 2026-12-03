@@ -130,6 +130,8 @@ type Api = {
   iniciarConfig: (flotaId: string) => string;
   actualizarConfig: (id: string, cambios: Partial<Configuracion>) => void;
   descartarConfig: (id: string) => void;
+  /** (03-12-2026) Elimina una flota sin terminar (ninguna configuración completada) con sus configuraciones */
+  eliminarFlota: (id: string) => void;
   guardarEstructura: (e: Estructura) => void; // crea o modifica; propaga el cambio a las configuraciones que la usan
   eliminarEstructura: (id: string) => void;
   guardarPropsCategoria: (p: PropsCategoria) => void; // afecta a todas las flotas
@@ -205,6 +207,18 @@ export function StoreProvider({ children, variante }: { children: ReactNode; var
     }));
   }, []);
 
+  const eliminarFlota = useCallback((id: string) => {
+    setEstado((s) => {
+      const suyas = new Set(s.configs.filter((c) => c.flotaId === id).map((c) => c.id));
+      return {
+        ...s,
+        flotas: s.flotas.filter((f) => f.id !== id),
+        configs: s.configs.filter((c) => !suyas.has(c.id)),
+        estructuras: s.estructuras.filter((e) => !e.borradorDe || !suyas.has(e.borradorDe)),
+      };
+    });
+  }, []);
+
   const guardarEstructura = useCallback((e: Estructura) => {
     setEstado((s) => {
       const existe = s.estructuras.some((x) => x.id === e.id);
@@ -249,9 +263,9 @@ export function StoreProvider({ children, variante }: { children: ReactNode; var
     estructura: (id) => estado.estructuras.find((e) => e.id === id),
     etiqueta: (c) => { const f = estado.flotas.find((x) => x.id === c.flotaId)?.nombre ?? ""; return c.unica ? f : `${f} · ${c.nombre}`; },
     usosDe: (eid) => configs.filter((c) => c.guardada && c.estructuraId === eid),
-    crearFlota, actualizarFlota, iniciarConfig, actualizarConfig, descartarConfig,
+    crearFlota, actualizarFlota, iniciarConfig, actualizarConfig, descartarConfig, eliminarFlota,
     guardarEstructura, eliminarEstructura, guardarPropsCategoria, restablecer,
-  }), [listo, estado, configs, crearFlota, actualizarFlota, iniciarConfig, actualizarConfig, descartarConfig, guardarEstructura, eliminarEstructura, guardarPropsCategoria, guardarAlmacen, eliminarAlmacen, guardarMedia, restablecer]);
+  }), [listo, estado, configs, crearFlota, actualizarFlota, iniciarConfig, actualizarConfig, descartarConfig, eliminarFlota, guardarEstructura, eliminarEstructura, guardarPropsCategoria, guardarAlmacen, eliminarAlmacen, guardarMedia, restablecer]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
