@@ -7,7 +7,7 @@
 // - Tener: la categoría cuenta la vida de sus activos con ese driver.
 // - Heredable: su valor viene de la categoría padre (no se registra aparte). La raíz (la unidad) no tiene padre, así que nunca hereda.
 
-import { Button, Tag } from "../ds";
+import { Banner, Button, Tag } from "../ds";
 import { ArbolFilas } from "./arbol";
 import { DRIVERS, driversIniciales, recorrer, type DriverId, type Drivers, type DriversConfig, type Nodo } from "@/lib/model";
 
@@ -40,8 +40,9 @@ export function ResumenDrivers({ valor }: { valor: DriversConfig }) {
   );
 }
 
-// (03-12-2026) Sin el banner azul ni las etiquetas de recuento, ni en el paso 2 ni en la pantalla Drivers
-export function EditorDrivers({ raiz, valor, onChange, soloLectura }: {
+// (03-12-2026) sinResumen: en el paso 2 del asistente, sin el banner azul ni las etiquetas de recuento
+export function EditorDrivers({ raiz, valor, onChange, soloLectura, sinResumen }: {
+  sinResumen?: boolean;
   raiz: Nodo; valor: DriversConfig; onChange: (v: DriversConfig) => void; soloLectura?: boolean;
 }) {
   const { drivers: d, heredables: h } = valor;
@@ -72,16 +73,22 @@ export function EditorDrivers({ raiz, valor, onChange, soloLectura }: {
     huecos[cat].forEach((id) => { hereda[id] = { ...hereda[id], [drv]: on }; });
     onChange({ drivers: d, heredables: hereda });
   };
+  const cuentaCats = (m: Drivers, drv: DriverId) => Object.keys(huecos).filter((cat) => estado(m, cat, drv) !== "no").length;
   const COL = 88;
   const caja = { width: 18, height: 18, accentColor: "var(--lm-sys-primary)" };
 
   return (
     <div className="stack gap-20">
-      {!soloLectura && (
-        <div className="row" style={{ justifyContent: "flex-end" }}>
-          <Button variant="text" icon="restart_alt" onClick={() => onChange(driversIniciales(raiz))}>Restablecer por defecto</Button>
-        </div>
+      {!soloLectura && !sinResumen && (
+        <Banner type="info" title="Los drivers se marcan por categoría">
+          Lo que marques en una categoría se aplica a todos sus huecos. <strong>Tener</strong>: la categoría cuenta la vida de sus activos con ese driver (por defecto, el kilometraje lo tienen todas). <strong>Heredable</strong>: el valor viene de la categoría padre y no hay que registrarlo aparte (por defecto, todas menos la unidad). Al marcar un driver en una categoría, también lo tienen las que cuelgan de ella y lo heredan.
+        </Banner>
       )}
+      <div className="row gap-10 wrap">
+        {!sinResumen && DRIVERS.map((x) => <Tag key={x.id} tone="primary">{x.nombre}: {cuentaCats(d, x.id)} categorías · {cuentaCats(h, x.id)} heredables</Tag>)}
+        <span className="grow" />
+        {!soloLectura && <Button variant="text" icon="restart_alt" onClick={() => onChange(driversIniciales(raiz))}>Restablecer por defecto</Button>}
+      </div>
       <div className="lm-card">
         <div className="row" style={{ height: "var(--lm-space-40)" }}>
           <span className="grow" />
