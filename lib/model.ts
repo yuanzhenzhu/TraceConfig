@@ -57,6 +57,9 @@ export type Configuracion = {
   unica: boolean; // la flota tiene una sola estructura: la configuración se llama como la flota
   /** (Prueba) La estructura se creó en Estructuras desde el asistente: queda fijada y no se puede elegir una existente. */
   estructuraNueva?: boolean;
+  /** (Prueba, 03-12-2026) Al añadir unidades a una configuración completada: las unidades que tenía antes. La configuración
+   *  vuelve a 2/3 y solo se piden las plantillas de las nuevas; se quita al finalizar. */
+  unidadesAntes?: number;
   actualizada: string; // ISO
 };
 

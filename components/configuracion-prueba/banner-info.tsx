@@ -8,7 +8,8 @@ import type { ReactNode } from "react";
 import { Icon } from "../ds";
 
 // Con dosLineas, el título va arriba y el texto debajo (banner con texto largo)
-export function BannerInfo({ titulo, children, dosLineas }: { titulo: string; children?: ReactNode; dosLineas?: boolean }) {
+// (03-12-2026) accion: botón de texto abajo a la derecha (p. ej. «Ver plantillas»)
+export function BannerInfo({ titulo, children, dosLineas, accion }: { titulo: string; children?: ReactNode; dosLineas?: boolean; accion?: ReactNode }) {
   return (
     <div className="lm-banner" role="status"
       style={{ background: "var(--lm-sys-secondary-container)", color: "var(--lm-sys-on-secondary-container)" }}>
@@ -18,6 +19,7 @@ export function BannerInfo({ titulo, children, dosLineas }: { titulo: string; ch
           <>
             <span className="lm-banner__title">{titulo}</span>
             {children && <span>{children}</span>}
+            {accion && <span className="row" style={{ justifyContent: "flex-end", marginTop: "var(--lm-space-10)" }}>{accion}</span>}
           </>
         ) : (
           <span className="row gap-10" style={{ flexWrap: "wrap" }}>

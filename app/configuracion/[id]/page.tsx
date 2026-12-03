@@ -97,8 +97,11 @@ export default function AsistentePage() {
   const v1 = paso1Valido(c, est);
   // Los pasos siguientes dependen de la estructura: solo se puede ir a ellos una vez confirmada (al guardar el paso 1).
   const estructuraFijada = c.pasoMax > 1;
-  const alcanzable = (n: number) => soloLectura || n === 1 || (v1 && c.guardada && estructuraFijada);
-  const valido = (n: number) => (n === 1 ? v1 : n === 3 ? !!c.drivers : n === 7 ? todasCargadas(c, raiz) : true);
+  // (03-12-2026) Al añadir unidades solo se puede estar en el paso 1 hasta guardar
+  const alcanzable = (n: number) => n === 1 || (soloLectura ? !anadir : v1 && c.guardada && estructuraFijada);
+  // Unidades añadidas a una configuración completada: vuelve a 2/3 y solo faltan las plantillas de las nuevas
+  const anadido = c.unidadesAntes !== undefined;
+  const valido = (n: number) => (n === 1 ? v1 : n === 3 ? !!c.drivers : n === 7 ? todasCargadas(c, raiz, c.unidadesAntes) : true);
 
   const irA = (n: number, forzar = false) => {
     if (!forzar && !alcanzable(n)) return;
@@ -121,9 +124,14 @@ export default function AsistentePage() {
   // Paso 1: tras crear la configuración (y confirmar la estructura) queda en solo consulta. Al añadir unidades sí se cambia el nº de unidades.
   const guardarPaso1 = (unidades: number) => {
     if (anadir) {
-      set({ unidades });
-      snack(`Se añadirán ${unidades - anadir.antes} unidades: carga las plantillas para terminar`);
-      irA(7);
+      // (03-12-2026) Se guarda al momento: la configuración vuelve a 2/3, se queda en el paso 1 con el panel
+      // «Has añadido unidades a la configuración» y hay que subir las plantillas de las unidades nuevas.
+      store.actualizarConfig(c.id, { unidades, estado: "en-configuracion", plantillas: raiz ? plantillasIniciales(raiz) : {}, plantillasUnidad: {}, pasoActual: 1, unidadesAntes: anadir.antes });
+      setModoAnadir(false);
+      setBorr(null);
+      setForma5(null);
+      window.history.replaceState(null, "", `/configuracion/${c.id}?paso=1`);
+      snack(`${unidades - anadir.antes} ${unidades - anadir.antes === 1 ? "unidad añadida" : "unidades añadidas"} a ${etiquetaCfg(store, c)}: sube las plantillas para completar la configuración`);
       return;
     }
     store.actualizarConfig(c.id, { unidades });
@@ -131,7 +139,7 @@ export default function AsistentePage() {
     irA(3);
   };
   const finalizar = () => {
-    set({ estado: "activa", pasoActual: 7, ...(raiz && { plantillas: plantillasCompletas(raiz) }) });
+    set({ estado: "activa", pasoActual: 7, unidadesAntes: undefined, ...(raiz && { plantillas: plantillasCompletas(raiz) }) });
     snack(`Configuración ${etiquetaCfg(store, c)} finalizada: sus ${c.unidades} unidades ya están en uso`);
     router.push("/configuracion");
   };
@@ -189,7 +197,7 @@ export default function AsistentePage() {
         <div style={{ marginBottom: "var(--lm-space-20)" }}>
           {anadir ? (
             <Banner type="info" title={`Estás añadiendo unidades a ${etiquetaCfg(store, c)}`}>
-              Solo puedes cambiar el número de unidades (paso 1) y cargar las plantillas (paso 5). Todas las plantillas son obligatorias. Los cambios se guardan al pulsar Finalizar en Plantillas: si sales antes, no se guarda nada.
+              Indica el nuevo número de unidades. Al guardar, la configuración vuelve a 2/3 y tendrás que subir las plantillas de las unidades nuevas. Si sales sin guardar, no cambia nada.
             </Banner>
           ) : (
             <Banner type="info" title="Estás consultando una configuración completada">
@@ -209,7 +217,13 @@ export default function AsistentePage() {
             unidades={cv.unidades} estructuraId={c.estructuraId ?? ""} opciones={[]} estructuraFija
             soloLectura={!anadir} minUnidades={anadir?.antes} onGuardar={guardarPaso1}
             // (30-11-2026) Al volver al paso 1 con la configuración sin terminar: panel de info, solo con texto
-            aviso={!anadir && c.estado !== "activa" && <BannerInfo titulo="Es necesario completar la configuración para editar el nº de unidades" />} />
+            aviso={!anadir && c.estado !== "activa" && (anadido
+              // (03-12-2026) Tras añadir unidades: panel con link al paso Plantillas
+              ? <BannerInfo dosLineas titulo="Has añadido unidades a la configuración"
+                  accion={<Button variant="text" small onClick={() => irA(7)}>Ver plantillas</Button>}>
+                  Es obligatorio subir las plantillas debido a los cambios realizados
+                </BannerInfo>
+              : <BannerInfo titulo="Es necesario completar la configuración para editar el nº de unidades" />)} />
         </section>
       ) : stepper(false)}
       {p === 2 && est && <Paso2 {...props} />}
@@ -221,7 +235,7 @@ export default function AsistentePage() {
           <Button onClick={guardarPaso}>Guardar</Button>
         </div>
       )}
-      {p === 7 && est && <Paso7 key={demo5.n} {...props} formaIni={anadir ? forma5 : null} onForma={setForma5} />}
+      {p === 7 && est && <Paso7 key={demo5.n} {...props} formaIni={anadir || anadido ? forma5 : null} onForma={setForma5} />}
 
       {p === 7 && !(soloLectura && !anadir) && (
         // (Prueba, 24-11-2026) Último paso: Cancelar y Finalizar, en el alta y al añadir unidades.
@@ -234,7 +248,7 @@ export default function AsistentePage() {
           ) : (
             <>
               <Button variant="outlined" onClick={() => setSalirAlta(true)}>Cancelar</Button>
-              <Button disabled={!todasCargadas(c, raiz)} onClick={finalizar}>Finalizar</Button>
+              <Button disabled={!todasCargadas(c, raiz, c.unidadesAntes)} onClick={finalizar}>Finalizar</Button>
             </>
           )}
         </div>
@@ -245,10 +259,10 @@ export default function AsistentePage() {
           Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas.
           (02-12-2026) También al añadir unidades, después de elegir el modo, solo con Sin rellenar (se mantiene el modo, todo
           pendiente) y Completado. Cambian el borrador, no la configuración. */}
-      {p === 7 && (!soloLectura || (anadir && forma5)) && raiz && (
+      {p === 7 && ((!soloLectura && !anadido) || ((anadir || anadido) && forma5)) && raiz && (
         <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
           <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
-          {(anadir
+          {(anadir || anadido
             ? [["sin", "Sin rellenar"], ["completado", "Completado"]] as const
             : [["sin", "Sin rellenar"], ["avanzado", "Avanzado"], ["error", "Con error"], ["completado", "Completado"]] as const
           ).map(([t, txt]) => (

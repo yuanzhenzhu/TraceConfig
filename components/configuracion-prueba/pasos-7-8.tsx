@@ -97,7 +97,7 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir, formaIni, on
   const raiz = est!.raiz;
   const cats = categoriasDe(raiz);
   const activosPorUnidad = contarHuecos(raiz);
-  const desde = anadir?.antes ?? 0;
+  const desde = anadir?.antes ?? c.unidadesAntes ?? 0;
   // Por unidad: en el alta todas las unidades; al añadir unidades, solo las nuevas
   const unidades = Array.from({ length: Math.max(0, (c.unidades ?? 0) - desde) }, (_, i) => desde + i + 1);
   const pu = c.plantillasUnidad ?? {};
@@ -249,7 +249,7 @@ export function Paso7({ c, set, est, soloLectura: consulta, anadir, formaIni, on
                 const e = pu[clave] ?? "pendiente";
                 return (
                   <tr key={u}>
-                    <td><span className="emph">Unidad {u}</span>{anadir && <span className="muted"> · nueva</span>}</td>
+                    <td><span className="emph">Unidad {u}</span>{desde > 0 && <span className="muted"> · nueva</span>}</td>
                     <td className="num">{e === "cargada" ? 0 : activosPorUnidad}</td>
                     <td>
                       <span className="row gap-10">
