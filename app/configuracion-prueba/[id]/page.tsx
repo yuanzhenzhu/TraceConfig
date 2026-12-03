@@ -13,7 +13,7 @@ import { Paso7, type Forma } from "@/components/configuracion-prueba/pasos-7-8";
 import { PASOS_PRUEBA, StepperPrueba } from "@/components/configuracion-prueba/stepper";
 import { TarjetaConfiguracion } from "@/components/configuracion-prueba/tarjeta-configuracion";
 import { categoriasDe, plantillasIniciales, type Configuracion, type EstadoPlantilla, type Flota } from "@/lib/model";
-import { plantillasCompletas, todasCargadas } from "@/components/configuracion-prueba/plantillas";
+import { plantillasCompletas, todasCargadas, unidadesACargar } from "@/components/configuracion-prueba/plantillas";
 import { useStore } from "@/lib/store";
 import { BannerInfo } from "@/components/configuracion-prueba/banner-info";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
@@ -259,7 +259,8 @@ export default function AsistentePage() {
           «Restablecer datos de ejemplo»). Sin rellenar: se elige el modo. Avanzado: niveles 1 y 2 cargados.
           Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas.
           (02-12-2026) También al añadir unidades, después de elegir el modo, solo con Sin rellenar (se mantiene el modo, todo
-          pendiente) y Completado. Cambian el borrador, no la configuración. */}
+          pendiente) y Completado. Cambian el borrador, no la configuración.
+          (03-12-2026) Respetan el modo elegido: si es Por unidad, se rellenan las plantillas de las unidades, no las de categoría. */}
       {p === 7 && ((!soloLectura && !anadido) || ((anadir || anadido) && forma5)) && raiz && (
         <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
           <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
@@ -274,7 +275,15 @@ export default function AsistentePage() {
                 t === "completado" ? "cargada"
                   : (t === "avanzado" || t === "error") && x.nivel <= min + 1 ? "cargada"
                   : t === "error" && i === cats.findIndex((y) => y.nivel > min + 1) ? "errores" : "pendiente";
-              set({ plantillas: Object.fromEntries(cats.map((x, i) => [x.categoria, estado(x, i)])), plantillasUnidad: {} });
+              if (forma5 === "unidad" && t !== "sin") {
+                // Por unidad: Completado todas; Avanzado la primera mitad; Con error además la siguiente con error
+                const us = unidadesACargar(cv, anadir?.antes ?? c.unidadesAntes ?? 0);
+                const mitad = Math.max(1, Math.floor(us.length / 2));
+                const eu = (i: number): EstadoPlantilla => t === "completado" || i < mitad ? "cargada" : t === "error" && i === mitad ? "errores" : "pendiente";
+                set({ plantillas: Object.fromEntries(cats.map((x) => [x.categoria, "pendiente" as EstadoPlantilla])), plantillasUnidad: Object.fromEntries(us.map((u, i) => [u, eu(i)])) });
+              } else {
+                set({ plantillas: Object.fromEntries(cats.map((x, i) => [x.categoria, estado(x, i)])), plantillasUnidad: {} });
+              }
               setDemo5((d) => ({ tipo: t, n: d.n + 1 }));
             }}>{txt}</button>
           ))}
