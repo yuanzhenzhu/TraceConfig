@@ -7,7 +7,10 @@ export type Nodo = { id: string; categoria: string; nombre: string; hijos: Nodo[
  * Cada estructura tiene sus propiedades de hueco (por hueco: propiedad -> valor, "" = sin valor).
  * `borradorDe` marca una estructura que se está creando dentro de un asistente aún sin guardar.
  */
-export type Estructura = { id: string; nombre: string; descripcion: string; raiz: Nodo; propsHueco?: PropsHueco; actualizada?: string; borradorDe?: string };
+export type Estructura = { id: string; nombre: string; descripcion: string; raiz: Nodo; propsHueco?: PropsHueco; actualizada?: string; borradorDe?: string;
+  /** (Prueba, 03-12-2026) Huecos (id del nodo) añadidos al modificar la estructura en uso: quedan pendientes de dar de alta
+   *  en Configuración › Recepción en unidad, en cada unidad de las configuraciones completadas que la usan. */
+  recepcion?: string[] };
 export type PropsHueco = Record<string, Record<string, string>>;
 /** Propiedades de categoría: un único juego para todo el cliente, que se aplica a todas las flotas. */
 export type PropsCategoria = Record<string, PropAsignada[]>;

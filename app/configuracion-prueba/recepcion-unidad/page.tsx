@@ -145,7 +145,7 @@ export default function RecepcionUnidadPage() {
       </section>
 
       <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
-        <span className="lm-label-medium">PROTOTIPO · Huecos vacíos de ejemplo por estructura modificada: una categoría nueva (Sensor) en Metro Línea 1 y otra (Cámara) en Tranvía Norte.</span>
+        <span className="lm-label-medium">PROTOTIPO · Salen los huecos que añadas al modificar una estructura en uso y, de ejemplo, una categoría nueva (Sensor) en Metro Línea 1 y otra (Cámara) en Tranvía Norte.</span>
         <span className="grow" />
         <Button variant="text" icon="restart_alt" onClick={() => { restablecer(); snack("Recepción restablecida"); }}>Restablecer recepción</Button>
       </footer>

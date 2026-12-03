@@ -6,6 +6,7 @@
 // - Los huecos que deja vacíos un montaje o desmontaje de unidad no aparecen aquí.
 // Cada hueco necesita al menos nº de serie y km, y los valores de sus propiedades de categoría o de hueco si las tiene.
 // Los huecos pendientes son FICTICIOS (ejemplo sobre las configuraciones Activas) y lo recibido se guarda en el navegador.
+// (03-12-2026) Además, los huecos que se añaden de verdad al modificar una estructura en uso (Estructura.recepcion).
 
 import { useCallback, useEffect, useState } from "react";
 import { unidadesDe } from "@/lib/activos";
@@ -14,6 +15,8 @@ import { contarHuecos, recorrer, rutaDe, type Configuracion, type Estructura, ty
 export type HuecoPendiente = {
   id: string; configId: string; flotaId: string; unidad: string; hueco: string; categoria: string;
   propsCategoria: string[]; propsHueco: string[];
+  /** El hueco ya está en la estructura (añadido al modificarla); los de ejemplo no */
+  enEstructura?: boolean;
 };
 export type Recibido = { serie: string; km: string; props: Record<string, string>; fecha: string };
 
@@ -25,6 +28,18 @@ export function huecosPendientes(configs: Configuracion[], estructuras: Estructu
   const activas = unidadesDe(configs, estructuras).filter(({ c }) => c.estado === "activa");
   const out: HuecoPendiente[] = [];
   const pc = (cat: string) => (propsCategoria[cat] ?? []).map((p) => p.propId);
+
+  // (03-12-2026) Huecos añadidos de verdad al modificar una estructura en uso (Estructura.recepcion): uno por unidad
+  activas.forEach(({ c, series }) => {
+    const est = estructuras.find((e) => e.id === c.estructuraId);
+    if (!est?.recepcion?.length) return;
+    const nuevos: Nodo[] = [];
+    recorrer(est.raiz, (n) => { if (est.recepcion!.includes(n.id)) nuevos.push(n); });
+    series.forEach((u) => nuevos.forEach((n) => out.push({
+      id: `rec-${c.id}-${u}-${n.id}`, configId: c.id, flotaId: c.flotaId, unidad: u, hueco: rutaDe(est.raiz, n.id).join(SEP),
+      categoria: n.categoria, propsCategoria: pc(n.categoria), propsHueco: Object.keys(est.propsHueco?.[n.id] ?? {}), enEstructura: true,
+    })));
+  });
 
   // Categoría nueva debajo de los primeros extremos (huecos sin hijos) de la estructura, en cada unidad de la configuración
   const nueva = (x: (typeof activas)[number] | undefined, categoria: string, cuantos: number) => {
@@ -73,7 +88,7 @@ export function porUnidad(huecos: HuecoPendiente[], recibidos: Record<string, Re
       const c = configs.find((x) => x.id === h.configId)!;
       const raiz = estructuras.find((e) => e.id === c.estructuraId)!.raiz;
       // Total = huecos de la estructura + los de categorías nuevas que aún no están en ella
-      const nuevos = huecos.filter((x) => x.configId === h.configId && x.unidad === h.unidad).length;
+      const nuevos = huecos.filter((x) => x.configId === h.configId && x.unidad === h.unidad && !x.enEstructura).length;
       m.set(k, { configId: h.configId, flotaId: h.flotaId, estructuraId: c.estructuraId!, unidad: h.unidad, total: contarHuecos(raiz) + nuevos, pendientes: [] });
     }
     if (!recibidos[h.id]) m.get(k)!.pendientes.push(h);
@@ -89,7 +104,7 @@ export function porCategoria(huecos: HuecoPendiente[], recibidos: Record<string,
     if (!m.has(k)) {
       const deFlota = configs.filter((c) => c.flotaId === h.flotaId && c.estado === "activa");
       const enEstructura = deFlota.reduce((s, c) => s + huecosDeCategoria(estructuras.find((e) => e.id === c.estructuraId)!.raiz, h.categoria) * (c.unidades ?? 0), 0);
-      const nuevos = huecos.filter((x) => x.flotaId === h.flotaId && x.categoria === h.categoria).length;
+      const nuevos = huecos.filter((x) => x.flotaId === h.flotaId && x.categoria === h.categoria && !x.enEstructura).length;
       m.set(k, { categoria: h.categoria, flotaId: h.flotaId, total: enEstructura + nuevos, pendientes: [] });
     }
     if (!recibidos[h.id]) m.get(k)!.pendientes.push(h);

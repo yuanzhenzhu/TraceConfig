@@ -9,7 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banner, Breadcrumb, Button, Dialog, EmptyState, Icon, Loading, Tag, useSnackbar } from "@/components/ds";
 import { ArbolVista, EditorEstructura } from "@/components/configuracion-prueba/arbol";
-import { clonar, contarHuecos, diferencia, nodo, nuevoId, type Estructura } from "@/lib/model";
+import { clonar, contarHuecos, diferencia, nodo, nuevoId, recorrer, type Estructura } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { BannerInfo } from "@/components/configuracion-prueba/banner-info";
 import { etiquetaCfg } from "@/components/configuracion-prueba/nombre";
@@ -76,7 +76,10 @@ export default function EditarEstructuraPage() {
     setIntentado(true);
     if (!borrador.nombre.trim() || borrador.raiz.hijos.length === 0 || nombreRepetido) return;
     if (enUso && (hayCambiosArbol || hayCambiosHuecos) && !confirmar) { setConfirmar(true); return; }
-    store.guardarEstructura(borrador);
+    // (03-12-2026) Los huecos añadidos a una estructura en uso quedan pendientes en Recepción en unidad
+    const existe = new Set<string>(); recorrer(borrador.raiz, (n) => existe.add(n.id));
+    const recepcion = enUso ? [...new Set([...(borrador.recepcion ?? []).filter((x) => existe.has(x)), ...dif.anadidos.map((n) => n.id)])] : borrador.recepcion;
+    store.guardarEstructura({ ...borrador, recepcion });
     snack(esNueva ? `Estructura "${borrador.nombre}" creada` : enUso && (hayCambiosArbol || hayCambiosHuecos)
       ? `Estructura "${borrador.nombre}" modificada en ${usos.length} configuraciones`
       : `Estructura "${borrador.nombre}" guardada`);
