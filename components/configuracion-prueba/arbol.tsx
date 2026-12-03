@@ -212,7 +212,8 @@ export function EditorEstructura({
                 }}
                 aria-selected={activo}
               >
-                <Etiqueta n={n} />
+                {/* (03-12-2026) Sin «N huecos dentro» al crear o modificar la estructura */}
+                <Etiqueta n={n} sinLeyendas />
                 <Menu label={`Acciones de ${n.nombre}`} items={[
                   { label: "Copiar", icon: "content_copy", onSelect: () => { setPortapapeles(n); snack(`${n.nombre} copiado`); }, disabled: esRaiz },
                   { label: portapapeles ? `Pegar ${portapapeles.nombre} dentro` : "Pegar dentro", icon: "add", onSelect: () => pegar(n.id), disabled: !portapapeles },
