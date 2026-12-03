@@ -131,7 +131,8 @@ export default function AsistentePage() {
       setBorr(null);
       setForma5(null);
       window.history.replaceState(null, "", `/configuracion/${c.id}?paso=1`);
-      snack(`${unidades - anadir.antes} ${unidades - anadir.antes === 1 ? "unidad añadida" : "unidades añadidas"} a ${etiquetaCfg(store, c)}: sube las plantillas para completar la configuración`);
+      // (03-12-2026) Texto del Figma 1266:67133
+      snack(unidades - anadir.antes === 1 ? "Unidad añadida" : "Unidades añadidas");
       return;
     }
     store.actualizarConfig(c.id, { unidades });
@@ -221,7 +222,7 @@ export default function AsistentePage() {
             aviso={!anadir && c.estado !== "activa" && (anadido
               // (03-12-2026) Tras añadir unidades: panel con link al paso Plantillas
               ? <BannerInfo dosLineas titulo="Has añadido unidades a la configuración"
-                  accion={<Button variant="text" small onClick={() => irA(7)}>Ver plantillas</Button>}>
+                  accion={<Button variant="text" onClick={() => irA(7)}>Ver plantillas</Button>}>
                   Es obligatorio subir las plantillas debido a los cambios realizados
                 </BannerInfo>
               : <BannerInfo titulo="Es necesario completar la configuración para editar el nº de unidades" />)} />
