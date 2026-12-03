@@ -7,7 +7,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Banner, Breadcrumb, Button, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
+import { Breadcrumb, Button, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
 import { EditorDrivers } from "@/components/configuracion-prueba/drivers";
 import { driversIniciales, type DriversConfig } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -42,7 +42,6 @@ export default function EditarDriversPage() {
   const nombre = etiquetaCfg(store, c);
   const original = c.drivers ? JSON.stringify([c.drivers.drivers, c.drivers.heredables]) : "";
   const cambiado = JSON.stringify([borrador.drivers, borrador.heredables]) !== original;
-  const otras = store.usosDe(est.id).filter((x) => x.id !== c.id);
 
   const inicial = () => structuredClone(c.drivers && c.drivers.estructuraId === est.id ? c.drivers : driversIniciales(est.raiz));
   const cancelar = () => { setBorrador(inicial()); setEditando(false); };
@@ -76,12 +75,7 @@ export default function EditarDriversPage() {
       </div>
 
       <div className="stack gap-20">
-        <Banner type="info" title="Solo afecta a esta configuración">
-          {otras.length
-            ? `${est.nombre} también la usan ${otras.map((x) => etiquetaCfg(store, x)).join(", ")}, con sus propios drivers: no cambian.`
-            : `Ninguna otra configuración usa ${est.nombre}.`}
-          {c.estado === "activa" && " Al ser una configuración completada, las plantillas nuevas pedirán los valores iniciales de los drivers que añadas."}
-        </Banner>
+        {/* (03-12-2026) Sin el panel azul «Solo afecta a esta configuración» */}
         <section className="lm-surface lm-surface--p24 stack gap-20">
           <EditorDrivers raiz={est.raiz} valor={borrador} onChange={setBorrador} soloLectura={!editando} />
         </section>
