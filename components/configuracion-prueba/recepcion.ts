@@ -5,7 +5,7 @@
 // - No hay caso de alta de unidad: al añadir unidades todas las plantillas son obligatorias, así que no dejan huecos pendientes.
 // - Los huecos que deja vacíos un montaje o desmontaje de unidad no aparecen aquí.
 // Cada hueco necesita al menos nº de serie y km, y los valores de sus propiedades de categoría o de hueco si las tiene.
-// Los huecos pendientes son FICTICIOS (ejemplo sobre las configuraciones Activas) y lo recibido se guarda en el navegador.
+// Lo recibido se guarda en el navegador. (03-12-2026) Ya no hay huecos de ejemplo (Sensor y Cámara): solo salen los reales.
 // (03-12-2026) Además, los huecos que se añaden de verdad al modificar una estructura en uso (Estructura.recepcion).
 
 import { useCallback, useEffect, useState } from "react";
@@ -23,7 +23,7 @@ export type Recibido = { serie: string; km: string; props: Record<string, string
 const SEP = " › ";
 const CLAVE = "lm-prueba-recepcion-unidad";
 
-/** Huecos pendientes de ejemplo, todos por estructura modificada: «Sensor» nuevo en la primera configuración en uso y «Cámara» en la segunda. */
+/** Huecos pendientes: los añadidos al modificar una estructura en uso. (03-12-2026) Sin los de ejemplo (Sensor y Cámara). */
 export function huecosPendientes(configs: Configuracion[], estructuras: Estructura[], propsCategoria: PropsCategoria): HuecoPendiente[] {
   const activas = unidadesDe(configs, estructuras).filter(({ c }) => c.estado === "activa");
   const out: HuecoPendiente[] = [];
@@ -40,20 +40,6 @@ export function huecosPendientes(configs: Configuracion[], estructuras: Estructu
       categoria: n.categoria, propsCategoria: pc(n.categoria), propsHueco: Object.keys(est.propsHueco?.[n.id] ?? {}), enEstructura: true,
     })));
   });
-
-  // Categoría nueva debajo de los primeros extremos (huecos sin hijos) de la estructura, en cada unidad de la configuración
-  const nueva = (x: (typeof activas)[number] | undefined, categoria: string, cuantos: number) => {
-    if (!x) return;
-    const raiz = estructuras.find((e) => e.id === x.c.estructuraId)!.raiz;
-    const extremos: Nodo[] = [];
-    recorrer(raiz, (n) => { if (!n.hijos.length && extremos.length < cuantos) extremos.push(n); });
-    x.series.forEach((u) => extremos.forEach((n, i) => {
-      const hueco = [...rutaDe(raiz, n.id), `${categoria} ${i + 1}`].join(SEP);
-      out.push({ id: `rec-${x.c.id}-${u}-${n.id}-${categoria}`, configId: x.c.id, flotaId: x.c.flotaId, unidad: u, hueco, categoria, propsCategoria: pc(categoria), propsHueco: [] });
-    }));
-  };
-  nueva(activas[0], "Sensor", 2);
-  nueva(activas[1], "Cámara", 1);
   return out;
 }
 
