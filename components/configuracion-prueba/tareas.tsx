@@ -5,6 +5,8 @@
 // Se basa en el patrón `configuration-detail-card` (popover) de Compositions: panel sobre la tabla, con tokens del sistema.
 // (24-11-2026) Título «Progreso (N/3)», pasos Flota · Estructuras y unidades · Plantillas dentro de un recuadro,
 // y una sola acción abajo: Configurar (botón principal a todo el ancho). Sin la palabra «Opcionales».
+// (03-12-2026) Figma 1199:67231: entre Estructuras y unidades y Plantillas, una fila opcional sin círculo, con la etiqueta
+// «OPCIONAL» y el texto «Drivers, propiedades de hueco, propiedades de categoría».
 
 import { useEffect, useRef, useState } from "react";
 import { Button, Icon, IconButton } from "../ds";
@@ -15,6 +17,8 @@ export type Tarea = {
   estado: "hecha" | "pendiente";
   /** Texto más pequeño debajo de la tarea */
   sub?: string;
+  /** Fila opcional: sin círculo, con la etiqueta «OPCIONAL» encima del texto */
+  opcional?: boolean;
 };
 
 export function TareasPendientes({ titulo, tareas, label, accion }: {
@@ -54,6 +58,7 @@ export function TareasPendientes({ titulo, tareas, label, accion }: {
                 {i < tareas.length - 1 && (
                   <span aria-hidden="true" style={{ position: "absolute", left: 15, top: 32, bottom: 0, borderLeft: "1px solid var(--lm-sys-outline-variant)" }} />
                 )}
+                {t.opcional ? <span aria-hidden="true" style={{ width: 32, flex: "none" }} /> : (
                 <span aria-label={t.estado === "hecha" ? "Hecha" : "Pendiente"} role="img" style={{
                   width: 32, height: 32, flex: "none", borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center",
                   ...(t.estado === "hecha"
@@ -62,10 +67,18 @@ export function TareasPendientes({ titulo, tareas, label, accion }: {
                 }}>
                   {t.estado === "hecha" && <Icon name="check" size="m" />}
                 </span>
+                )}
+                {t.opcional ? (
+                  <span className="stack gap-5 grow">
+                    <span className="lm-label-small" style={{ color: "var(--lm-sys-on-surface)" }}>OPCIONAL</span>
+                    <span className="muted">{t.titulo}</span>
+                  </span>
+                ) : (
                 <span className="stack gap-10 grow" style={{ paddingTop: "var(--lm-space-5)" }}>
                   <span className="lm-title-medium">{t.titulo}</span>
                   {t.sub && <span className="muted">{t.sub}</span>}
                 </span>
+                )}
               </li>
             ))}
           </ol>

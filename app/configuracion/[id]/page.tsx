@@ -185,7 +185,8 @@ export default function AsistentePage() {
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Configuración</h1>
             <Tag tone="primary">{[flota.nombre, est?.nombre].filter(Boolean).join(" - ")}</Tag>
-            {c.guardada && (soloLectura ? <Tag tone="success">Completada</Tag> : <Tag tone="attention">2/3</Tag>)}
+            {/* (03-12-2026) Sin etiqueta 2/3 en el asistente; solo «Completada» al consultar */}
+            {c.guardada && soloLectura && <Tag tone="success">Completada</Tag>}
           </span>
         </div>
         <div className="lm-header__actions">

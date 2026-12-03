@@ -69,7 +69,9 @@ export default function ListadoPage() {
   const SUB_ESTRUCTURA = "Drivers, propiedades de hueco, propiedades de categoría";
   const tareas = (n: 1 | 2): Tarea[] => [
     { titulo: "Flota", estado: "hecha" },
-    { titulo: "Estructuras y unidades", estado: n === 2 ? "hecha" : "pendiente", sub: SUB_ESTRUCTURA },
+    { titulo: "Estructuras y unidades", estado: n === 2 ? "hecha" : "pendiente" },
+    // (03-12-2026) Fila opcional aparte, como en el Figma 1199:67231
+    { titulo: SUB_ESTRUCTURA, estado: "pendiente", opcional: true },
     { titulo: "Plantillas", estado: "pendiente" },
   ];
 
