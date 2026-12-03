@@ -40,7 +40,9 @@ export function ResumenDrivers({ valor }: { valor: DriversConfig }) {
   );
 }
 
-export function EditorDrivers({ raiz, valor, onChange, soloLectura }: {
+// (03-12-2026) sinResumen: en el paso 2 del asistente, sin el banner azul ni las etiquetas de recuento
+export function EditorDrivers({ raiz, valor, onChange, soloLectura, sinResumen }: {
+  sinResumen?: boolean;
   raiz: Nodo; valor: DriversConfig; onChange: (v: DriversConfig) => void; soloLectura?: boolean;
 }) {
   const { drivers: d, heredables: h } = valor;
@@ -77,13 +79,13 @@ export function EditorDrivers({ raiz, valor, onChange, soloLectura }: {
 
   return (
     <div className="stack gap-20">
-      {!soloLectura && (
+      {!soloLectura && !sinResumen && (
         <Banner type="info" title="Los drivers se marcan por categoría">
           Lo que marques en una categoría se aplica a todos sus huecos. <strong>Tener</strong>: la categoría cuenta la vida de sus activos con ese driver (por defecto, el kilometraje lo tienen todas). <strong>Heredable</strong>: el valor viene de la categoría padre y no hay que registrarlo aparte (por defecto, todas menos la unidad). Al marcar un driver en una categoría, también lo tienen las que cuelgan de ella y lo heredan.
         </Banner>
       )}
       <div className="row gap-10 wrap">
-        {DRIVERS.map((x) => <Tag key={x.id} tone="primary">{x.nombre}: {cuentaCats(d, x.id)} categorías · {cuentaCats(h, x.id)} heredables</Tag>)}
+        {!sinResumen && DRIVERS.map((x) => <Tag key={x.id} tone="primary">{x.nombre}: {cuentaCats(d, x.id)} categorías · {cuentaCats(h, x.id)} heredables</Tag>)}
         <span className="grow" />
         {!soloLectura && <Button variant="text" icon="restart_alt" onClick={() => onChange(driversIniciales(raiz))}>Restablecer por defecto</Button>}
       </div>

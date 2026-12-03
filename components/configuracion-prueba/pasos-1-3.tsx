@@ -232,9 +232,9 @@ export function Paso3({ c, set, est, flota, intentado, soloLectura }: PasoProps)
     <section className="lm-surface lm-surface--p24 stack gap-20">
       <h2 className="lm-title-medium" style={{ margin: 0 }}>Drivers</h2>
       <p className="muted" style={{ margin: 0 }}>
-        Los drivers son propios de esta configuración: de <strong>{flota.nombre}</strong> con <strong>{est!.nombre}</strong>. Otra flota que use {est!.nombre} puede tener otros. Se marcan por categoría y se aplican a todos sus huecos. De inicio, todas las categorías tienen el kilometraje.
+        Los drivers son propios de esta configuración: de <strong>{flota.nombre}</strong> con <strong>{est!.nombre}</strong>.
       </p>
-      <EditorDrivers soloLectura={soloLectura} raiz={raiz} valor={valor} onChange={(v) => set({ drivers: { ...v, estructuraId: est!.id } })} />
+      <EditorDrivers sinResumen soloLectura={soloLectura} raiz={raiz} valor={valor} onChange={(v) => set({ drivers: { ...v, estructuraId: est!.id } })} />
     </section>
     </div>
   );
