@@ -7,7 +7,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Breadcrumb, Button, EmptyState, Loading, Tag, useSnackbar } from "@/components/ds";
+import { Breadcrumb, Button, EmptyState, Loading, useSnackbar } from "@/components/ds";
 import { EditorDrivers } from "@/components/configuracion-prueba/drivers";
 import { driversIniciales, type DriversConfig } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -58,7 +58,7 @@ export default function EditarDriversPage() {
           <Breadcrumb items={[{ label: "Drivers", href: "/configuracion/drivers" }, { label: nombre }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Drivers de {nombre}</h1>
-            {c.estado === "activa" ? <Tag tone="success">Completada</Tag> : <Tag tone="attention">2/3</Tag>}
+            {/* (03-12-2026) Sin etiqueta de estado de la configuración */}
           </span>
           <span className="muted">{flota?.nombre} · {est.nombre} · {c.unidades} unidades</span>
         </div>

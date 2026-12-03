@@ -40,9 +40,8 @@ export function ResumenDrivers({ valor }: { valor: DriversConfig }) {
   );
 }
 
-// (03-12-2026) sinResumen: en el paso 2 del asistente, sin las etiquetas de recuento
-export function EditorDrivers({ raiz, valor, onChange, soloLectura, sinResumen }: {
-  sinResumen?: boolean;
+// (03-12-2026) Sin etiquetas de recuento (Kilometraje/Ciclos/Horas: N categorías · N heredables), ni en el paso 2 ni en Drivers
+export function EditorDrivers({ raiz, valor, onChange, soloLectura }: {
   raiz: Nodo; valor: DriversConfig; onChange: (v: DriversConfig) => void; soloLectura?: boolean;
 }) {
   const { drivers: d, heredables: h } = valor;
@@ -73,18 +72,17 @@ export function EditorDrivers({ raiz, valor, onChange, soloLectura, sinResumen }
     huecos[cat].forEach((id) => { hereda[id] = { ...hereda[id], [drv]: on }; });
     onChange({ drivers: d, heredables: hereda });
   };
-  const cuentaCats = (m: Drivers, drv: DriverId) => Object.keys(huecos).filter((cat) => estado(m, cat, drv) !== "no").length;
   const COL = 88;
   const caja = { width: 18, height: 18, accentColor: "var(--lm-sys-primary)" };
 
   return (
     <div className="stack gap-20">
       {/* (03-12-2026) Sin el panel azul «Los drivers se marcan por categoría», ni en el paso 2 ni en Drivers */}
-      <div className="row gap-10 wrap">
-        {!sinResumen && DRIVERS.map((x) => <Tag key={x.id} tone="primary">{x.nombre}: {cuentaCats(d, x.id)} categorías · {cuentaCats(h, x.id)} heredables</Tag>)}
-        <span className="grow" />
-        {!soloLectura && <Button variant="text" icon="restart_alt" onClick={() => onChange(driversIniciales(raiz))}>Restablecer por defecto</Button>}
-      </div>
+      {!soloLectura && (
+        <div className="row" style={{ justifyContent: "flex-end" }}>
+          <Button variant="text" icon="restart_alt" onClick={() => onChange(driversIniciales(raiz))}>Restablecer por defecto</Button>
+        </div>
+      )}
       <div className="lm-card">
         <div className="row" style={{ height: "var(--lm-space-40)" }}>
           <span className="grow" />
