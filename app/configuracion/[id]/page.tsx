@@ -237,7 +237,7 @@ export default function AsistentePage() {
           <Button onClick={guardarPaso}>Guardar</Button>
         </div>
       )}
-      {p === 7 && est && <Paso7 key={demo5.n} {...props} formaIni={anadir || anadido ? forma5 : null} onForma={setForma5} />}
+      {p === 7 && est && <Paso7 key={demo5.n} {...props} formaIni={forma5} onForma={setForma5} />}
 
       {p === 7 && !(soloLectura && !anadir) && (
         // (Prueba, 24-11-2026) Último paso: Cancelar y Finalizar, en el alta y al añadir unidades.
@@ -261,7 +261,7 @@ export default function AsistentePage() {
           Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas.
           (02-12-2026) También al añadir unidades, después de elegir el modo, solo con Sin rellenar (se mantiene el modo, todo
           pendiente) y Completado. Cambian el borrador, no la configuración.
-          (03-12-2026) Solo salen después de elegir el modo (no en la elección), también en el alta. Respetan el modo elegido: si es Por unidad, se rellenan las plantillas de las unidades, no las de categoría. */}
+          (03-12-2026) Solo salen después de elegir el modo (no en la elección), también en el alta. Sin rellenar mantiene el modo con todas las plantillas vacías. Respetan el modo elegido: si es Por unidad, se rellenan las plantillas de las unidades, no las de categoría. */}
       {p === 7 && forma5 && ((!soloLectura && !anadido) || anadir || anadido) && raiz && (
         <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
           <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
