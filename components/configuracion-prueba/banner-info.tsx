@@ -10,15 +10,15 @@ import { Icon } from "../ds";
 // Con dosLineas, el título va arriba y el texto debajo (banner con texto largo)
 // (03-12-2026) accion: botón de texto abajo a la derecha (p. ej. «Ver plantillas»)
 export function BannerInfo({ titulo, children, dosLineas, accion }: { titulo: string; children?: ReactNode; dosLineas?: boolean; accion?: ReactNode }) {
-  // (03-12-2026) Con acción, como el Figma 1266:67133: banner alto (24 px arriba y abajo), icono arriba a la izquierda,
+  // (03-12-2026) Con acción, como el Figma 1266:67133 pero algo más bajo (16 px arriba, botón pegado al texto), icono arriba a la izquierda,
   // título label-large en semibold, texto body-medium y el botón de texto abajo a la derecha, fuera del texto.
   if (accion) {
     return (
       <div role="status" className="row" style={{ alignItems: "stretch", borderRadius: "var(--lm-corner-20)",
         background: "var(--lm-sys-secondary-container)", color: "var(--lm-sys-on-secondary-container)" }}>
-        <span style={{ padding: "var(--lm-space-30) var(--lm-space-5) var(--lm-space-30) var(--lm-space-20)" }}><Icon name="info" /></span>
+        <span style={{ padding: "var(--lm-space-20) var(--lm-space-5) var(--lm-space-20) var(--lm-space-20)" }}><Icon name="info" /></span>
         <div className="stack grow" style={{ justifyContent: "space-between" }}>
-          <div className="stack gap-5" style={{ padding: "var(--lm-space-30) var(--lm-space-20)" }}>
+          <div className="stack gap-5" style={{ padding: "var(--lm-space-20) var(--lm-space-20) 0" }}>
             <span className="lm-label-large" style={{ fontWeight: 600 }}>{titulo}</span>
             {children && <span className="lm-body-medium">{children}</span>}
           </div>
