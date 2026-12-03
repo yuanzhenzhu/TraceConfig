@@ -15,6 +15,7 @@ import { StoreProvider } from "@/lib/store";
 // - Elementos de 44 px, texto body/large, sin hueco entre ellos; 24 px entre el título y la lista.
 // Iconos: el Figma usa polyline, garage y compare_arrows, que no están en la lista del sistema (§7):
 // se usan los más cercanos de la lista: share, domain y swap_vert.
+// (03-12-2026) A petición del usuario se usan los del Figma: polyline, garage y compare_arrows (fuera de la lista §7).
 // (03-12-2026) Figma 1266:67133: «Configuraciones de flota»; menú de 364 px con fondo surface-bright y sin borde,
 // 40 px arriba, 32 px a los lados y 24 px abajo, y 24 px entre el título y la lista (solo en Configuración: .lm-sidenav es común).
 // El contenido va sobre surface-container, como en el Figma, para que se distinga del menú.
@@ -27,9 +28,9 @@ const APARTADOS: Apartado[] = [
   { href: "/configuracion-prueba/propiedades-categoria", label: "Propiedades de categoría", sub: true, activo: empieza("propiedades-categoria") },
   { href: "/configuracion-prueba/propiedades-hueco", label: "Propiedades de hueco", sub: true, activo: empieza("propiedades-hueco") },
   { href: "/configuracion-prueba/cambio-numero-serie", label: "Nº de serie", sub: true, activo: empieza("cambio-numero-serie") },
-  { href: "/configuracion-prueba/asignacion-linea", label: "Líneas", icon: "share", activo: empieza("asignacion-linea") },
-  { href: "/configuracion-prueba/almacenes", label: "Almacenes", icon: "domain", activo: empieza("almacenes") },
-  { href: "/configuracion-prueba/recepcion-unidad", label: "Alta componente en unidad", icon: "swap_vert", activo: empieza("recepcion-unidad") },
+  { href: "/configuracion-prueba/asignacion-linea", label: "Líneas", icon: "polyline", activo: empieza("asignacion-linea") },
+  { href: "/configuracion-prueba/almacenes", label: "Almacenes", icon: "garage", activo: empieza("almacenes") },
+  { href: "/configuracion-prueba/recepcion-unidad", label: "Alta componente en unidad", icon: "compare_arrows", activo: empieza("recepcion-unidad") },
 ];
 
 // Medidas del Figma con tokens: 44 px de alto (40 + 4), 16 px a los lados y 48 px de sangría en los apartados
