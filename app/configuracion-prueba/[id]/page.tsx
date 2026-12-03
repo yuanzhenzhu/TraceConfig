@@ -261,8 +261,8 @@ export default function AsistentePage() {
           Con error: niveles 1 y 2 cargados y la primera del nivel 3 con error (a mitad, para que el modo ya esté fijo). Completado: todas cargadas.
           (02-12-2026) También al añadir unidades, después de elegir el modo, solo con Sin rellenar (se mantiene el modo, todo
           pendiente) y Completado. Cambian el borrador, no la configuración.
-          (03-12-2026) Respetan el modo elegido: si es Por unidad, se rellenan las plantillas de las unidades, no las de categoría. */}
-      {p === 7 && ((!soloLectura && !anadido) || ((anadir || anadido) && forma5)) && raiz && (
+          (03-12-2026) Solo salen después de elegir el modo (no en la elección), también en el alta. Respetan el modo elegido: si es Por unidad, se rellenan las plantillas de las unidades, no las de categoría. */}
+      {p === 7 && forma5 && ((!soloLectura && !anadido) || anadir || anadido) && raiz && (
         <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
           <span className="lm-label-medium">PROTOTIPO · Ver estado:</span>
           {(anadir || anadido
