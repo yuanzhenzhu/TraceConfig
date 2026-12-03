@@ -63,7 +63,8 @@ export default function RecepcionUnidadPage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <h1 className="lm-headline-small" style={{ margin: 0 }}>Recepción en unidad</h1>
+          {/* (03-12-2026) Antes «Recepción en unidad» */}
+          <h1 className="lm-headline-small" style={{ margin: 0 }}>Alta componente en unidad</h1>
         </div>
       </div>
 
@@ -146,7 +147,7 @@ export default function RecepcionUnidadPage() {
 
       <footer className="row gap-10 wrap" style={{ marginTop: "var(--lm-space-40)", color: "var(--lm-sys-on-surface-variant)" }}>
         <span className="grow" />
-        <Button variant="text" icon="restart_alt" onClick={() => { restablecer(); snack("Recepción restablecida"); }}>Restablecer recepción</Button>
+        <Button variant="text" icon="restart_alt" onClick={() => { restablecer(); snack("Altas restablecidas"); }}>Restablecer altas</Button>
       </footer>
 
       {subiendo && (

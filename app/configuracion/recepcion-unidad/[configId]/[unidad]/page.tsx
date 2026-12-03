@@ -34,7 +34,7 @@ export default function RecepcionUnidadDetallePage() {
     return (
       <main className="lm-page">
         <EmptyState icon="search_off" title="No se ha encontrado la unidad" text="Puede que ya no tenga huecos vacíos o que el enlace no sea correcto"
-          action={<Button onClick={() => router.push("/configuracion/recepcion-unidad")}>Volver a Recepción en unidad</Button>} />
+          action={<Button onClick={() => router.push("/configuracion/recepcion-unidad")}>Volver a Alta componente en unidad</Button>} />
       </main>
     );
   }
@@ -44,7 +44,7 @@ export default function RecepcionUnidadDetallePage() {
     <main className="lm-page">
       <div className="lm-header">
         <div className="lm-header__titles">
-          <Breadcrumb items={[{ label: "Recepción en unidad", href: "/configuracion/recepcion-unidad" }, { label: `Unidad ${unidad}` }]} />
+          <Breadcrumb items={[{ label: "Alta componente en unidad", href: "/configuracion/recepcion-unidad" }, { label: `Unidad ${unidad}` }]} />
           <span className="row gap-15">
             <h1 className="lm-headline-small" style={{ margin: 0 }}>Unidad {unidad}</h1>
             <Rellenado total={fila.total} vacios={fila.pendientes.length} />

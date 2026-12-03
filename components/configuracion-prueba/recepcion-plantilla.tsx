@@ -18,7 +18,7 @@ export function descargarPlantillaRecepcion(nombre: string, hs: HuecoPendiente[]
     .map((f) => f.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
-  a.href = url; a.download = `recepcion-${nombre}.csv`.toLowerCase().replace(/·/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
+  a.href = url; a.download = `alta-componente-${nombre}.csv`.toLowerCase().replace(/·/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
   a.click(); URL.revokeObjectURL(url);
 }
 

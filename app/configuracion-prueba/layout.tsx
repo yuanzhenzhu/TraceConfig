@@ -26,7 +26,7 @@ const APARTADOS: Apartado[] = [
   { href: "/configuracion-prueba/cambio-numero-serie", label: "Nº de serie", sub: true, activo: empieza("cambio-numero-serie") },
   { href: "/configuracion-prueba/asignacion-linea", label: "Líneas", icon: "share", activo: empieza("asignacion-linea") },
   { href: "/configuracion-prueba/almacenes", label: "Almacenes", icon: "domain", activo: empieza("almacenes") },
-  { href: "/configuracion-prueba/recepcion-unidad", label: "Recepción en unidad", icon: "swap_vert", activo: empieza("recepcion-unidad") },
+  { href: "/configuracion-prueba/recepcion-unidad", label: "Alta componente en unidad", icon: "swap_vert", activo: empieza("recepcion-unidad") },
 ];
 
 // Medidas del Figma con tokens: 44 px de alto (40 + 4), 16 px a los lados y 48 px de sangría en los apartados

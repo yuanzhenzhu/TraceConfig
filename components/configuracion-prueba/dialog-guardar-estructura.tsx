@@ -3,6 +3,7 @@
 // (Prueba, 30-11-2026) «¿Guardar cambios en la estructura?», según el Figma Main Trace 1268:82300 (dialog-2 de 864 px):
 // texto sobre la Recepción en unidad, tabla Unidades afectadas | Flota y tres botones:
 // Cancelar (text), Guardar (outlined) y Guardar e ir a Recepción (filled).
+// (03-12-2026) «Recepción en unidad» pasa a llamarse «Alta componente en unidad» (Figma 1268:82300): cambia el texto y el botón.
 // Si solo se han eliminado componentes, no hay nada que recepcionar: cambia el texto y no sale «Guardar e ir a Recepción».
 
 import { useEffect, useId, useRef } from "react";
@@ -37,7 +38,7 @@ export function DialogGuardarEstructura({ filas, hayAnadidos, onGuardar, onGuard
         <div className="lm-dialog__body">
           <p className="lm-body-large" style={{ margin: 0 }}>
             {hayAnadidos
-              ? <>Los componentes añadidos quedarán pendientes de recepcionar (dar de alta). Es necesario completar la configuración en: <strong>Configuración &gt; Recepción en unidad</strong></>
+              ? <>Los componentes añadidos quedarán pendientes de dar de alta. Es necesario completar la configuración en: <strong>Configuración &gt; Alta componente en unidad</strong></>
               : "Los cambios se aplicarán a todas las unidades de las flotas que usan la estructura"}
           </p>
           <table className="lm-table">
@@ -52,7 +53,7 @@ export function DialogGuardarEstructura({ filas, hayAnadidos, onGuardar, onGuard
           {hayAnadidos ? (
             <>
               <Button variant="outlined" onClick={onGuardar}>Guardar</Button>
-              <Button onClick={onGuardarYRecepcion}>Guardar e ir a Recepción</Button>
+              <Button onClick={onGuardarYRecepcion}>Guardar e ir a Alta componente</Button>
             </>
           ) : <Button onClick={onGuardar}>Guardar</Button>}
         </div>
