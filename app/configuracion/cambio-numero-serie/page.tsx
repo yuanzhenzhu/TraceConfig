@@ -5,10 +5,12 @@
 // (botón Buscar). Cada nº de serie se edita con el lápiz o con el menú de 3 puntos «Editar número de serie»:
 // dialog con el nº nuevo y snackbar al guardar. Para muchos a la vez, «Cambio de nº de serie con plantilla» abre el
 // asistente de 4 pasos (./plantilla). Los activos y sus nº de serie son ficticios.
+// (03-12-2026) Como en el Figma 1142:53222: sin lápiz ni menú en las filas. Botón «Editar» a la derecha de los filtros:
+// los nº de serie pasan a ser campos y el botón cambia a Cancelar y Guardar. El botón de plantilla pasa a tonal.
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button, Dialog, EmptyState, Field, IconButton, Loading, Menu, SearchInput, useSnackbar } from "@/components/ds";
+import { Button, EmptyState, Field, IconButton, Loading, SearchInput, useSnackbar } from "@/components/ds";
 import { generarActivos, type Activo } from "@/lib/activos";
 import { CATEGORIAS } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -29,7 +31,10 @@ export default function CambioNumeroSeriePage() {
   const [filtro, setFiltro] = useState({ texto: "", cat: "" });
   const [pagina, setPagina] = useState(0);
   const [porPagina, setPorPagina] = useState(10);
-  const [editando, setEditando] = useState<Activo | null>(null);
+  // Modo edición: borrador con los nº de serie cambiados (id del activo → nº nuevo)
+  const [editando, setEditando] = useState(false);
+  const [borrador, setBorrador] = useState<Record<string, string>>({});
+  const [intentado, setIntentado] = useState(false);
 
   const serie = (a: Activo) => cambios[a.id] ?? a.serie;
   const orden = (c: string) => { const i = CATEGORIAS.indexOf(c); return i < 0 ? 999 : i; };
@@ -49,6 +54,24 @@ export default function CambioNumeroSeriePage() {
     && (!filtro.texto || serie(a).toLowerCase().includes(filtro.texto.toLowerCase())));
   const visibles = lista.slice(pagina * porPagina, (pagina + 1) * porPagina);
   const ultima = Math.max(0, Math.ceil(lista.length / porPagina) - 1);
+  // Valor que se ve en cada campo y errores (vacío o repetido con otro activo)
+  const valorDe = (a: Activo) => borrador[a.id] ?? serie(a);
+  const cambiados = activos.filter((a) => borrador[a.id] !== undefined && borrador[a.id].trim() !== serie(a));
+  const errorDe = (a: Activo) => {
+    if (borrador[a.id] === undefined) return "";
+    const v = borrador[a.id].trim();
+    if (!v) return "Indica el nº de serie";
+    return activos.some((x) => x.id !== a.id && valorDe(x).trim().toLowerCase() === v.toLowerCase()) ? "Ya existe un activo con este nº de serie" : "";
+  };
+  const conError = cambiados.filter((a) => errorDe(a));
+  const cancelar = () => { setBorrador({}); setIntentado(false); setEditando(false); };
+  const guardar = () => {
+    setIntentado(true);
+    if (conError.length) return;
+    aplicar(Object.fromEntries(cambiados.map((a) => [a.id, borrador[a.id].trim()])));
+    snack(cambiados.length === 1 ? `Nº de serie cambiado: ${serie(cambiados[0])} → ${borrador[cambiados[0].id].trim()}` : `${cambiados.length} nº de serie cambiados`);
+    cancelar();
+  };
   const buscar = () => { setFiltro({ texto: texto.trim(), cat }); setPagina(0); };
   const restablecer = () => { setTexto(""); setCat(""); setFiltro({ texto: "", cat: "" }); setPagina(0); };
 
@@ -60,7 +83,7 @@ export default function CambioNumeroSeriePage() {
           <span className="muted">Cambia el nº de serie de activos ya dados de alta, montados en una unidad o guardados en un almacén.</span>
         </div>
         <div className="lm-header__actions">
-          <Button icon="file_upload" onClick={() => router.push("/configuracion/cambio-numero-serie/plantilla")}>Cambio de nº de serie con plantilla</Button>
+          <Button variant="tonal" icon="file_upload" disabled={editando} onClick={() => router.push("/configuracion/cambio-numero-serie/plantilla")}>Cambio de nº de serie con plantilla</Button>
         </div>
       </div>
 
@@ -75,7 +98,21 @@ export default function CambioNumeroSeriePage() {
           </Field>
           <Button type="submit" variant="tonal" icon="search">Buscar</Button>
           {(filtro.texto || filtro.cat) && <Button variant="text" icon="restart_alt" onClick={restablecer}>Restablecer</Button>}
+          <span className="grow" />
+          {editando ? (
+            <>
+              <Button variant="outlined" onClick={cancelar}>Cancelar</Button>
+              <Button disabled={!cambiados.length} onClick={guardar}>Guardar</Button>
+            </>
+          ) : (
+            <Button icon="edit" disabled={!store.listo || activos.length === 0} onClick={() => setEditando(true)}>Editar</Button>
+          )}
         </form>
+        {intentado && conError.length > 0 && (
+          <p className="lm-body-small" role="alert" style={{ color: "var(--lm-sys-error)", margin: "0 0 var(--lm-space-10)" }}>
+            Corrige {conError.length === 1 ? "el nº de serie marcado" : `los ${conError.length} nº de serie marcados`} para guardar
+          </p>
+        )}
 
         {!store.listo ? <Loading text="Cargando activos" /> : activos.length === 0 ? (
           <Vacio title="Todavía no hay activos" text="Los activos aparecen al dar de alta las configuraciones o al guardarlos en un almacén" />
@@ -85,21 +122,24 @@ export default function CambioNumeroSeriePage() {
         ) : (
           <>
             <table className="lm-table">
-              <thead><tr><th style={{ width: 280 }}>Nº de serie</th><th>Categoría</th><th>Ubicación</th><th className="actions"><span className="sr-only">Acciones</span></th></tr></thead>
+              <thead><tr><th style={{ width: 280 }}>Nº de serie</th><th>Categoría</th><th>Ubicación</th></tr></thead>
               <tbody>
                 {visibles.map((a) => (
                   <tr key={a.id}>
                     <td>
-                      <span className="row gap-5">
-                        <span className="emph">{serie(a)}</span>
-                        <IconButton compact icon="edit" label={`Editar el nº de serie ${serie(a)}`} onClick={() => setEditando(a)} />
-                      </span>
+                      {editando ? (() => {
+                        const e = intentado ? errorDe(a) : "";
+                        return (
+                          <span className="stack">
+                            <input className="lm-input lm-input--dense" aria-label={`Nº de serie de ${a.categoria} en ${ubicacion(a)}`} aria-invalid={!!e}
+                              value={valorDe(a)} onChange={(ev) => setBorrador((b) => ({ ...b, [a.id]: ev.target.value }))} />
+                            {e && <span className="lm-field__support lm-field__support--error">{e}</span>}
+                          </span>
+                        );
+                      })() : <span className="emph">{serie(a)}</span>}
                     </td>
                     <td>{a.categoria}</td>
                     <td className="muted">{ubicacion(a)}</td>
-                    <td className="actions">
-                      <Menu label={`Acciones de ${serie(a)}`} items={[{ label: "Editar número de serie", icon: "edit", onSelect: () => setEditando(a) }]} />
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -122,42 +162,6 @@ export default function CambioNumeroSeriePage() {
           </>
         )}
       </section>
-
-      {editando && (
-        <DialogEditar actual={serie(editando)} categoria={editando.categoria} ubicacion={ubicacion(editando)}
-          existe={(v) => activos.some((x) => x.id !== editando.id && serie(x).toLowerCase() === v.toLowerCase())}
-          onClose={() => setEditando(null)}
-          onGuardar={(nuevo) => {
-            const antes = serie(editando);
-            aplicar({ [editando.id]: nuevo });
-            setEditando(null);
-            snack(`Nº de serie cambiado: ${antes} → ${nuevo}`);
-          }} />
-      )}
     </main>
-  );
-}
-
-function DialogEditar({ actual, categoria, ubicacion, existe, onClose, onGuardar }: {
-  actual: string; categoria: string; ubicacion: string; existe: (v: string) => boolean;
-  onClose: () => void; onGuardar: (nuevo: string) => void;
-}) {
-  const [valor, setValor] = useState(actual);
-  const [intentado, setIntentado] = useState(false);
-  const v = valor.trim();
-  const err = !v ? "Indica el nº de serie" : existe(v) ? "Ya existe un activo con este nº de serie" : "";
-  const guardar = () => { setIntentado(true); if (!err) onGuardar(v); };
-  return (
-    <Dialog title="Editar número de serie" message={`${categoria} · ${ubicacion}`} onClose={onClose}
-      footer={<>
-        <Button variant="outlined" onClick={onClose}>Cancelar</Button>
-        <Button disabled={v === actual} onClick={guardar}>Guardar</Button>
-      </>}>
-      <form onSubmit={(e) => { e.preventDefault(); guardar(); }}>
-        <Field label="Nº de serie" required htmlFor="ns-nuevo" error={intentado ? err : ""} support={`Actual: ${actual}`}>
-          <input id="ns-nuevo" className="lm-input" value={valor} aria-invalid={intentado && !!err} onChange={(e) => setValor(e.target.value)} />
-        </Field>
-      </form>
-    </Dialog>
   );
 }
