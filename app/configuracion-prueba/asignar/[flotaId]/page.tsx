@@ -54,6 +54,9 @@ export default function AsignarEstructuraPage() {
   const usadas = new Set(suyas.map((c) => c.estructuraId!));
   const catalogo = sinEstructuras ? store.estructuras.filter((e) => e.id === creada) : store.estructuras;
   const disponibles = catalogo.filter((e) => !usadas.has(e.id) && e.raiz.hijos.length > 0);
+  // (03-12-2026) Sin disponibles porque las estructuras del catálogo ya las usan otras configuraciones de esta flota
+  // (en el prototipo, «Sin estructuras disponibles» lo simula si la flota ya tiene configuraciones)
+  const porUso = !disponibles.length && (sinEstructuras ? suyas.length > 0 : catalogo.some((e) => e.raiz.hijos.length > 0));
   // (02-12-2026) Sin estructuras: Crear estructura abre Nueva estructura normal (Cancelar y Guardar, sin volver al asistente);
   // al guardar o cancelar se va a Estructuras.
   const crearEstructura = () => router.push("/configuracion-prueba/estructuras/nueva");
@@ -94,7 +97,11 @@ export default function AsignarEstructuraPage() {
         onGuardar={(unidades, estructuraId) => setPendiente({ unidades, estructuraId })}
         aviso={!disponibles.length && (
           <Banner type="attention" title="No hay estructuras disponibles"
-            actions={<Button variant="text" small onClick={crearEstructura}>Crear estructura</Button>} />
+            actions={<Button variant="text" small onClick={crearEstructura}>Crear estructura</Button>}>
+            {porUso
+              ? `Las estructuras del catálogo ya se usan en otras configuraciones de ${flota.nombre} y no se pueden crear dos configuraciones con la misma estructura. Crea una estructura nueva para esta configuración.`
+              : "Todavía no hay estructuras en el catálogo. Crea una para esta configuración."}
+          </Banner>
         )} />
       </section>
 
