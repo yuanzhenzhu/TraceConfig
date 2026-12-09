@@ -76,7 +76,7 @@ export default function RecepcionUnidadDetallePage() {
       </section>
 
       {actual && (
-        <DialogSubirRecepcion titulo={`${actual.categoria} (unidad ${unidad})`} n={actual.vacios.length} onClose={() => setSubiendo(null)}
+        <DialogSubirRecepcion categoria={actual.categoria} onClose={() => setSubiendo(null)}
           onCargada={() => {
             recibir(recibirTodos(actual.vacios));
             snack(`${actual.vacios.length} ${actual.vacios.length === 1 ? "hueco" : "huecos"} de ${actual.categoria} recibido${actual.vacios.length === 1 ? "" : "s"} en la unidad ${unidad}`);

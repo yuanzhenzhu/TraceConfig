@@ -152,7 +152,7 @@ export default function RecepcionUnidadPage() {
       </footer>
 
       {subiendo && (
-        <DialogSubirRecepcion titulo={`${subiendo.categoria} (${nombreFlota(subiendo.flotaId)})`} n={subiendo.pendientes.length} onClose={() => setSubiendo(null)}
+        <DialogSubirRecepcion categoria={subiendo.categoria} onClose={() => setSubiendo(null)}
           onCargada={() => {
             recibir(recibirTodos(subiendo.pendientes));
             snack(`${subiendo.pendientes.length} ${subiendo.pendientes.length === 1 ? "hueco" : "huecos"} de ${subiendo.categoria} recibido${subiendo.pendientes.length === 1 ? "" : "s"}`);
