@@ -95,7 +95,7 @@ export default function ListadoPage() {
       { label: "Estructura a flota", onSelect: () => nuevaConfig(f.id) },
     ] },
     { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
-    ...(c.estado === "activa" ? [] : ["divider" as const, { label: "Eliminar configuración", icon: "delete", danger: true, onSelect: () => setADescartar(c) }, itemEliminarFlota(f)]),
+    ...(c.estado === "activa" ? [] : ["divider" as const, { label: "Eliminar estructura de la flota", icon: "delete", danger: true, onSelect: () => setADescartar(c) }, itemEliminarFlota(f)]),
   ];
 
   return (
@@ -252,8 +252,12 @@ export default function ListadoPage() {
                                       { label: "Añadir unidad", icon: "add", onSelect: () => router.push(`/configuracion/${c.id}?paso=1&modo=anadir`) },
                                     ]
                                     : [
+                                      // (15-12-2026) En 2/3 también sale «Añadir unidad», con el aviso «Faltan plantillas por subir»,
+                                      // igual que en la fila de una flota con una sola estructura. «Eliminar» pasa a «Eliminar estructura de la flota».
                                       { label: "Configurar", icon: "settings", onSelect: () => router.push(`/configuracion/${c.id}`) },
-                                      { label: "Eliminar", icon: "delete", danger: true, onSelect: () => setADescartar(c) },
+                                      { label: "Añadir unidad", icon: "add", onSelect: () => anadirUnidad(c) },
+                                      "divider" as const,
+                                      { label: "Eliminar estructura de la flota", icon: "delete", danger: true, onSelect: () => setADescartar(c) },
                                     ]),
                                 ]} />
                               </span>
