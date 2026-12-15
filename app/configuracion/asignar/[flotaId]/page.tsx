@@ -1,7 +1,7 @@
 "use client";
 
 // (Prueba, 24-11-2026) Paso 1 del asistente, Estructura y unidades, para una configuración nueva de la flota.
-// Se entra desde Configurar (flota en 1/3, panel Progreso) o desde «Añadir configuración» del menú de la flota.
+// Se entra desde Configurar (flota en 1/3, panel Progreso) o desde «Añadir estructura a flota» del menú de la flota.
 // Solo se añade una configuración cada vez: una tarjeta «Configuración N» con Nº de unidades, Estructura y Guardar.
 // Al guardar se confirma la estructura (no se podrá cambiar), la configuración queda en 2/3 y se pasa a Drivers.
 // Si no hay estructuras disponibles, se avisa y se ofrece crear una (en Estructuras, volviendo aquí con ella elegida).

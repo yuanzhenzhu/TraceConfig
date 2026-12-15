@@ -210,8 +210,8 @@ export default function ListadoPage() {
                             {unica ? <MenuSubmenu label={`Acciones de ${f.nombre}`} items={menuUnica(f, unica)} /> : <Menu label={`Acciones de ${f.nombre}`} items={[
                               // (30-11-2026) Si la fila tiene el botón Configurar, el menú también lo ofrece
                               ...(todas.length === 0 ? [{ label: "Configurar", icon: "settings", onSelect: () => nuevaConfig(f.id) }] : []),
-                              // (30-11-2026) En 1/3 (sin configuraciones) solo Configurar: «Añadir configuración» sale cuando ya tiene alguna
-                              ...(todas.length > 0 ? [{ label: "Añadir configuración", icon: "add", onSelect: () => nuevaConfig(f.id) }] : []),
+                              // (30-11-2026) En 1/3 (sin configuraciones) solo Configurar: «Añadir estructura a flota» (antes «Añadir configuración», 15-12-2026) sale cuando ya tiene alguna
+                              ...(todas.length > 0 ? [{ label: "Añadir estructura a flota", icon: "add", onSelect: () => nuevaConfig(f.id) }] : []),
                               { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
                               ...(sinTerminar(f) ? ["divider" as const, itemEliminarFlota(f)] : []),
                             ]} />}
