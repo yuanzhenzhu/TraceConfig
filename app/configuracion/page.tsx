@@ -90,8 +90,9 @@ export default function ListadoPage() {
       ? { label: "Consultar", icon: "visibility", onSelect: () => router.push(`/configuracion/${c.id}?paso=1`) }
       : { label: "Configurar", icon: "settings", onSelect: () => configurar(c) },
     { label: "Añadir", icon: "add", sub: [
-      { label: "Unidad", onSelect: () => anadirUnidad(c) },
-      { label: "Configuración", onSelect: () => nuevaConfig(f.id) },
+      // (15-12-2026) Textos del submenú Añadir: «Unidades a flota» y «Estructura a flota»
+      { label: "Unidades a flota", onSelect: () => anadirUnidad(c) },
+      { label: "Estructura a flota", onSelect: () => nuevaConfig(f.id) },
     ] },
     { label: "Modificar nombre y descripción", icon: "edit", onSelect: () => setEditando(f) },
     ...(c.estado === "activa" ? [] : ["divider" as const, { label: "Eliminar configuración", icon: "delete", danger: true, onSelect: () => setADescartar(c) }, itemEliminarFlota(f)]),
