@@ -323,12 +323,13 @@ export default function ListadoPage() {
         );
       })()}
 
+      {/* (15-12-2026) Textos de «Eliminar estructura de la flota»: título, mensaje y snackbar hablan de la estructura y la flota */}
       {aDescartar && (
-        <Dialog title="¿Eliminar la configuración?" onClose={() => setADescartar(null)}
-          message={`Se eliminará la configuración ${etiquetaCfg(store, aDescartar)} con lo que tenga configurado: unidades, drivers y datos cargados. La estructura sigue en el catálogo. Esta acción no se puede deshacer.`}
+        <Dialog title="¿Eliminar la estructura de la flota?" onClose={() => setADescartar(null)}
+          message={`Se eliminará ${store.estructura(aDescartar.estructuraId)?.nombre ?? "la estructura"} de la flota ${store.flotas.find((x) => x.id === aDescartar.flotaId)?.nombre ?? ""} con lo que tenga configurado: unidades, drivers y datos cargados. La estructura sigue en el catálogo. Esta acción no se puede deshacer.`}
           footer={<>
             <Button variant="outlined" onClick={() => setADescartar(null)}>Cancelar</Button>
-            <Button variant="danger" onClick={() => { store.descartarConfig(aDescartar.id); snack(`Configuración ${etiquetaCfg(store, aDescartar)} eliminada`); setADescartar(null); }}>Eliminar</Button>
+            <Button variant="danger" onClick={() => { store.descartarConfig(aDescartar.id); snack(`${store.estructura(aDescartar.estructuraId)?.nombre ?? "Estructura"} eliminada de ${store.flotas.find((x) => x.id === aDescartar.flotaId)?.nombre ?? "la flota"}`); setADescartar(null); }}>Eliminar</Button>
           </>} />
       )}
     </main>
