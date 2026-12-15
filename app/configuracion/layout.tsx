@@ -13,7 +13,7 @@ import { ModoProvider } from "@/components/configuracion-prueba/modo";
 // (Prueba, 27-11-2026) Menú lateral según el diseño del usuario.
 // (30-11-2026) Ajustado al Figma «Main Trace» (nodo 1123:6910):
 // - «Configuración de flotas» con sus apartados debajo, sin icono y con sangría de 48 px:
-//   Estructuras, Drivers, Propiedades de categoría, Propiedades de hueco y Nº de serie.
+//   Estructuras, Drivers, Propiedades de categoría y Propiedades de hueco (Nº de serie pasa a apartado principal el 15-12-2026).
 // - Líneas, Almacenes y Recepción en unidad, con icono y seguidos (sin separación).
 // - Elementos de 44 px, texto body/large, sin hueco entre ellos; 24 px entre el título y la lista.
 // Iconos: el Figma usa polyline, garage y compare_arrows, que no están en la lista del sistema (§7):
@@ -23,13 +23,14 @@ import { ModoProvider } from "@/components/configuracion-prueba/modo";
 // El contenido va sobre surface-container, como en el Figma, para que se distinga del menú.
 type Apartado = { href: string; label: string; icon?: string; sub?: boolean; activo: (p: string) => boolean };
 const empieza = (r: string) => (p: string) => p.startsWith(`/configuracion/${r}`);
+// (15-12-2026) Figma 1468:63267: Nº de serie es apartado principal, con el icono pin (caja con 123)
 const APARTADOS: Apartado[] = [
   { href: "/configuracion", label: "Configuraciones de flota", icon: "train", activo: (p) => p === "/configuracion" || /^\/configuracion\/(cfg|asignar)/.test(p) },
   { href: "/configuracion/estructuras", label: "Estructuras", sub: true, activo: empieza("estructuras") },
   { href: "/configuracion/drivers", label: "Drivers", sub: true, activo: empieza("drivers") },
   { href: "/configuracion/propiedades-categoria", label: "Propiedades de categoría", sub: true, activo: empieza("propiedades-categoria") },
   { href: "/configuracion/propiedades-hueco", label: "Propiedades de hueco", sub: true, activo: empieza("propiedades-hueco") },
-  { href: "/configuracion/cambio-numero-serie", label: "Nº de serie", sub: true, activo: empieza("cambio-numero-serie") },
+  { href: "/configuracion/cambio-numero-serie", label: "Nº de serie", icon: "pin", activo: empieza("cambio-numero-serie") },
   { href: "/configuracion/asignacion-linea", label: "Líneas", icon: "share", activo: empieza("asignacion-linea") },
   { href: "/configuracion/almacenes", label: "Almacenes", icon: "domain", activo: empieza("almacenes") },
   { href: "/configuracion/recepcion-unidad", label: "Alta componente en unidad", icon: "swap_vert", activo: empieza("recepcion-unidad") },
