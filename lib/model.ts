@@ -35,7 +35,8 @@ export const USOS_ALMACEN: { id: UsoAlmacen; nombre: string }[] = [
   { id: "almacen", nombre: "Almacén" },
   { id: "mantenimiento", nombre: "Mantenimiento" },
 ];
-export type Almacen = { id: string; nombre: string; ubicacion: string; contacto: string; telefono: string; usos: UsoAlmacen[] };
+/** (18-12-2026) Cliente externo: se muestran nombre, ubicación y descripción; contacto, teléfono y usos ya no se ven en pantalla. */
+export type Almacen = { id: string; nombre: string; ubicacion: string; descripcion?: string; contacto: string; telefono: string; usos: UsoAlmacen[] };
 
 export type Configuracion = {
   id: string;
