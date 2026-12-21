@@ -2,7 +2,7 @@
 
 // Vista y editor de estructuras (HU-05, HU-07, HU-08, HU-09).
 
-import { useMemo, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type DragEvent, type ReactNode } from "react";
 import { AvisoFlotante } from "./aviso-flotante";
 import { Banner, Button, Icon, IconButton, Menu, SearchInput, Tag, useSnackbar } from "../ds";
 import {
@@ -14,18 +14,23 @@ import {
 
 /* ---------- Fila de árbol genérica ---------- */
 export function ArbolFilas({
-  raiz, render, abiertosIni = 2, filtro,
+  raiz, render, abiertosIni = 2, filtro, abrir,
 }: {
   raiz: Nodo;
   render: (n: Nodo, nivel: number) => ReactNode; // contenido a la derecha del nombre
   abiertosIni?: number;
   filtro?: (n: Nodo) => boolean;
+  /** (21-12-2026) Elemento que hay que desplegar (al añadir, pegar o mover algo dentro). n cambia en cada uso */
+  abrir?: { id: string; n: number };
 }) {
   const [cerrados, setCerrados] = useState<Record<string, boolean>>(() => {
     const c: Record<string, boolean> = {};
-    recorrer(raiz, (n, nivel) => { if (nivel >= abiertosIni) c[n.id] = true; });
+    recorrer(raiz, (n, nivel) => { if (nivel >= abiertosIni && n.hijos.length) c[n.id] = true; });
     return c;
   });
+  useEffect(() => {
+    if (abrir) setCerrados((c) => (c[abrir.id] ? { ...c, [abrir.id]: false } : c));
+  }, [abrir]);
   const filas: { n: Nodo; nivel: number }[] = [];
   const ir = (n: Nodo, nivel: number) => {
     if (!filtro || filtro(n)) filas.push({ n, nivel });
@@ -73,6 +78,9 @@ export function EditorEstructura({
 }: { raiz: Nodo; onChange: (r: Nodo) => void; soloExtremos?: boolean; onUsarExistente?: () => void; sinAviso?: boolean }) {
   const snack = useSnackbar();
   const [sel, setSel] = useState<string>(raiz.id);
+  // (21-12-2026) Al añadir, pegar o mover algo dentro de un elemento, ese elemento se despliega para que se vea
+  const [abrir, setAbrir] = useState<{ id: string; n: number }>();
+  const desplegar = (id: string) => setAbrir((a) => ({ id, n: (a?.n ?? 0) + 1 }));
   const [busca, setBusca] = useState("");
   const [portapapeles, setPortapapeles] = useState<Nodo | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);
@@ -88,6 +96,7 @@ export function EditorEstructura({
     if (!padre) return;
     const nuevo = nodo(categoria, nombreSiguiente(padre, categoria));
     onChange(insertarHijo(raiz, padreId, nuevo));
+    desplegar(padreId);
     snack(`${nuevo.nombre} añadido en ${padre.nombre}`);
   };
   const pegar = (padreId: string) => {
@@ -96,6 +105,7 @@ export function EditorEstructura({
     const copia = clonar(portapapeles);
     copia.nombre = nombreSiguiente(padre, copia.categoria);
     onChange(insertarHijo(raiz, padreId, copia));
+    desplegar(padreId);
     snack(`${copia.nombre} pegado en ${padre.nombre}`);
   };
   const eliminar = (n: Nodo) => {
@@ -111,6 +121,7 @@ export function EditorEstructura({
     const destinoN = buscar(quitar(raiz, id), destino)!;
     const movido = { ...n, nombre: nombreSiguiente(destinoN, n.categoria) };
     onChange(insertarHijo(quitar(raiz, id), destino, movido));
+    desplegar(destino);
   };
 
   const onDrop = (e: DragEvent, destino: string) => {
@@ -193,7 +204,7 @@ export function EditorEstructura({
             <span className="lm-title-small grow">Estructura · {contarHuecos(raiz)} {contarHuecos(raiz) === 1 ? "hueco" : "huecos"}</span>
             {portapapeles && <Tag tone="info" icon="content_copy">Copiado: {portapapeles.nombre}</Tag>}
           </div>
-          <ArbolFilas raiz={raiz} abiertosIni={3} render={(n) => {
+          <ArbolFilas raiz={raiz} abiertosIni={3} abrir={abrir} render={(n) => {
             const esRaiz = n.id === raiz.id;
             const activo = sel === n.id;
             return (
