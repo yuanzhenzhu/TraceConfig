@@ -20,6 +20,19 @@ export function resumenPropiedades(raiz: Nodo, p: PropiedadesConfig) {
 }
 
 /* ---------- Propiedades de categoría ---------- */
+/**
+ * (22-12-2026) Altura máxima de las dos cajas, como en el Figma Main Trace 1493:35161 (676 px): la lista se desplaza dentro
+ * y el buscador, los filtros y la cabecera de la tabla quedan fijos. En pantallas bajas se ajusta para caber entera.
+ */
+const CAJA = { maxHeight: "min(676px, calc(100vh - 2 * var(--lm-space-60)))", overflow: "hidden" as const };
+/** Zona con scroll: llega hasta el borde de la caja (compensa el padding de lm-card). */
+const DESPLAZABLE = {
+  overflowY: "auto" as const, minHeight: 0,
+  marginRight: "calc(-1 * var(--lm-space-20))", paddingRight: "var(--lm-space-20)",
+  marginBottom: "calc(-1 * var(--lm-space-20))", paddingBottom: "var(--lm-space-20)",
+};
+const CABECERA_FIJA = { position: "sticky" as const, top: 0, zIndex: 1, background: "var(--lm-sys-surface-container-lowest)", boxShadow: "inset 0 -1px 0 var(--lm-sys-outline-variant)" };
+
 export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLectura }: {
   /** Las categorías salen de la estructura (raiz) o de una lista (todas las del cliente). */
   raiz?: Nodo; categorias?: string[];
@@ -49,10 +62,11 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: "var(--lm-space-20)", alignItems: "start" }}>
-      <aside className="lm-card stack gap-10" aria-label="Categorías de la estructura">
+      <aside className="lm-card stack gap-10" style={CAJA} aria-label="Categorías de la estructura">
         <SearchInput label="Buscar categoría" placeholder="Buscar categoría" value={buscaCat} onChange={setBuscaCat} />
         <ButtonToggle label="Categorías que se muestran" value={vistaCats} onChange={setVistaCats}
           options={[{ value: "todas", label: `Todas (${cats.length})` }, { value: "con", label: `Con propiedades (${conProps})` }]} />
+        <div style={DESPLAZABLE}>
         <div className="stack" role="listbox" aria-label="Categorías">
           {cats.filter((x) => x.categoria.toLowerCase().includes(buscaCat.toLowerCase()))
             .filter((x) => vistaCats === "todas" || (valor[x.categoria] ?? []).length > 0 || x.categoria === sel).map((x) => {
@@ -67,8 +81,9 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
             );
           })}
         </div>
+        </div>
       </aside>
-      <div className="lm-card stack gap-15">
+      <div className="lm-card stack gap-15" style={CAJA}>
         <div className="row gap-15 wrap">
           <span className="lm-title-small grow">Propiedades de {sel}</span>
           <ButtonToggle label="Propiedades que se muestran" value={vistaProps} onChange={setVistaProps}
@@ -79,8 +94,10 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
           <EmptyState icon="list" title={`${sel} no tiene propiedades`} text="Las propiedades se registran para cada activo de esta categoría"
             action={!soloLectura ? <Button variant="outlined" icon="add" onClick={() => setVistaProps("todas")}>Asignar propiedades</Button> : undefined} />
         ) : (
+        // Con key, al cambiar de categoría o de vista la lista vuelve arriba
+        <div key={`${sel}-${vistaProps}`} style={DESPLAZABLE} tabIndex={0} role="region" aria-label={`Lista de propiedades de ${sel}`}>
         <table className="lm-table">
-          <thead><tr><th style={{ width: 48 }}><span className="sr-only">Asignar</span></th><th>Propiedad</th><th>Guardar histórico</th></tr></thead>
+          <thead><tr><th style={{ ...CABECERA_FIJA, width: 48 }}><span className="sr-only">Asignar</span></th><th style={CABECERA_FIJA}>Propiedad</th><th style={CABECERA_FIJA}>Guardar histórico</th></tr></thead>
           <tbody>
             {props.map((p) => {
               const a = asignadas.find((x) => x.propId === p.id);
@@ -100,6 +117,7 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
             {props.length === 0 && <tr><td colSpan={3} className="muted">No hay propiedades con ese nombre</td></tr>}
           </tbody>
         </table>
+        </div>
         )}
       </div>
     </div>
