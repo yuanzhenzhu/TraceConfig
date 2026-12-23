@@ -83,9 +83,8 @@ export function EditorPropsCategoria({ raiz, categorias, valor, onChange, soloLe
         </div>
         </div>
       </aside>
-      <div className="lm-card stack gap-15" style={CAJA}>
+      <div className="lm-card stack gap-15" style={CAJA} role="group" aria-label={`Propiedades de ${sel}`}>
         <div className="row gap-15 wrap">
-          <span className="lm-title-small grow">Propiedades de {sel}</span>
           <ButtonToggle label="Propiedades que se muestran" value={vistaProps} onChange={setVistaProps}
             options={[{ value: "asignadas", label: `Asignadas (${asignadas.length})` }, { value: "todas", label: `Todas (${PROPS_CATEGORIA.length})` }]} />
           <div style={{ width: 240 }}><SearchInput label="Buscar propiedad" placeholder="Buscar propiedad" value={buscaProp} onChange={setBuscaProp} /></div>
